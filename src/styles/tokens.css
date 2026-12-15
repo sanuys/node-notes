@@ -1,0 +1,171 @@
+@layer theme {
+  :root {
+    /* MANDATORY: Viewport-wide native theme adaptation */
+    color-scheme: light dark;
+
+    /* Tier 1: Surface & Text raw tokens */
+    --surface-canvas-light: #f8f9fa;
+    --surface-canvas-dark: #202124;
+    --surface-card-light: #ffffff;
+    --surface-card-dark: #28292c;
+    --surface-elevated-light: #f1f3f4;
+    --surface-elevated-dark: #303134;
+
+    --text-primary-light: #202124;
+    --text-primary-dark: #e8eaed;
+    --text-muted-light: #5f6368;
+    --text-muted-dark: #9aa0a6;
+
+    --border-subtle-light: #dadce0;
+    --border-subtle-dark: #5f6368;
+
+    --accent-light: #fbbc04;
+    --accent-dark: #fdd663;
+    --accent-contrast-light: #202124;
+    --accent-contrast-dark: #202124;
+
+    /* Scrollbar colors */
+    --scrollbar-track-light: #eeeeee;
+    --scrollbar-track-dark: #222222;
+    --scrollbar-thumb-light: #6b6b6b;
+    --scrollbar-thumb-dark: #8a8a8a;
+
+    /* Google Keep-inspired 10 note color pairs (Light / Dark) */
+    --note-default-light: #ffffff;
+    --note-default-dark: #28292c;
+    --note-coral-light: #faafa8;
+    --note-coral-dark: #77172e;
+    --note-peach-light: #f39f76;
+    --note-peach-dark: #692b17;
+    --note-sand-light: #fff8b8;
+    --note-sand-dark: #7c4a03;
+    --note-mint-light: #e2f6d3;
+    --note-mint-dark: #264d3b;
+    --note-sage-light: #b4ddd3;
+    --note-sage-dark: #0c625d;
+    --note-fog-light: #d4e4ed;
+    --note-fog-dark: #256377;
+    --note-storm-light: #aeccdc;
+    --note-storm-dark: #284255;
+    --note-dusk-light: #d3bfdb;
+    --note-dusk-dark: #472e5b;
+    --note-blossom-light: #f6e2dd;
+    --note-blossom-dark: #6c394f;
+
+    /* Tier 2: Semantic tokens (Default Light + media query fallback for older browsers) */
+    --bg-canvas: var(--surface-canvas-light);
+    --bg-card: var(--surface-card-light);
+    --bg-elevated: var(--surface-elevated-light);
+    --text-primary: var(--text-primary-light);
+    --text-muted: var(--text-muted-light);
+    --border-subtle: var(--border-subtle-light);
+    --color-accent: var(--accent-light);
+    --color-accent-contrast: var(--accent-contrast-light);
+    --scrollbar-track: var(--scrollbar-track-light);
+    --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+    --note-bg-default: var(--note-default-light);
+    --note-bg-coral: var(--note-coral-light);
+    --note-bg-peach: var(--note-peach-light);
+    --note-bg-sand: var(--note-sand-light);
+    --note-bg-mint: var(--note-mint-light);
+    --note-bg-sage: var(--note-sage-light);
+    --note-bg-fog: var(--note-fog-light);
+    --note-bg-storm: var(--note-storm-light);
+    --note-bg-dusk: var(--note-dusk-light);
+    --note-bg-blossom: var(--note-blossom-light);
+
+    @media (prefers-color-scheme: dark) {
+      --bg-canvas: var(--surface-canvas-dark);
+      --bg-card: var(--surface-card-dark);
+      --bg-elevated: var(--surface-elevated-dark);
+      --text-primary: var(--text-primary-dark);
+      --text-muted: var(--text-muted-dark);
+      --border-subtle: var(--border-subtle-dark);
+      --color-accent: var(--accent-dark);
+      --color-accent-contrast: var(--accent-contrast-dark);
+      --scrollbar-track: var(--scrollbar-track-dark);
+      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+
+      --note-bg-default: var(--note-default-dark);
+      --note-bg-coral: var(--note-coral-dark);
+      --note-bg-peach: var(--note-peach-dark);
+      --note-bg-sand: var(--note-sand-dark);
+      --note-bg-mint: var(--note-mint-dark);
+      --note-bg-sage: var(--note-sage-dark);
+      --note-bg-fog: var(--note-fog-dark);
+      --note-bg-storm: var(--note-storm-dark);
+      --note-bg-dusk: var(--note-dusk-dark);
+      --note-bg-blossom: var(--note-blossom-dark);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      --bg-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+      --bg-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+      --bg-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+      --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+      --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+      --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+      --color-accent: light-dark(var(--accent-light), var(--accent-dark));
+      --color-accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
+      --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+      --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+
+      --note-bg-default: light-dark(var(--note-default-light), var(--note-default-dark));
+      --note-bg-coral: light-dark(var(--note-coral-light), var(--note-coral-dark));
+      --note-bg-peach: light-dark(var(--note-peach-light), var(--note-peach-dark));
+      --note-bg-sand: light-dark(var(--note-sand-light), var(--note-sand-dark));
+      --note-bg-mint: light-dark(var(--note-mint-light), var(--note-mint-dark));
+      --note-bg-sage: light-dark(var(--note-sage-light), var(--note-sage-dark));
+      --note-bg-fog: light-dark(var(--note-fog-light), var(--note-fog-dark));
+      --note-bg-storm: light-dark(var(--note-storm-light), var(--note-storm-dark));
+      --note-bg-dusk: light-dark(var(--note-dusk-light), var(--note-dusk-dark));
+      --note-bg-blossom: light-dark(var(--note-blossom-light), var(--note-blossom-dark));
+    }
+
+    /* Typography, Spacing & Radius */
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Thai', sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  /* Legacy scrollbar fallback for older WebKit/Blink browsers */
+  @supports not (scrollbar-color: auto) {
+    .scroller {
+      scrollbar-width: auto;
+    }
+
+    .scroller::-webkit-scrollbar {
+      inline-size: 10px;
+      block-size: 10px;
+    }
+
+    .scroller::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: var(--radius-sm);
+    }
+
+    .scroller::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+  }
+}
