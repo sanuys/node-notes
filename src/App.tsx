@@ -15,6 +15,8 @@ import {
   useWorkspaceStore,
 } from './store/useWorkspaceStore.ts';
 import { announceLive, withViewTransition } from './lib/webPlatform.ts';
+import { KeepGridView } from './features/keep-grid/index.ts';
+import { NoteEditorDialog } from './features/note-editor/index.ts';
 
 interface ViewOption {
   id: WorkspaceView;
@@ -64,19 +66,6 @@ export function App() {
 
   const metrics = useMemo(() => {
     const activeNotes = board.notes.filter((n) => !n.archived && !n.trashed);
-    const pinnedNotes = activeNotes.filter((n) => n.pinned);
-    const archivedCount = board.notes.filter((n) => n.archived && !n.trashed).length;
-    const trashedCount = board.notes.filter((n) => n.trashed).length;
-
-    const normalizedQuery = filters.query.trim().toLowerCase();
-    const matchedNotes = normalizedQuery
-      ? activeNotes.filter(
-          (note) =>
-            note.title.toLowerCase().includes(normalizedQuery) ||
-            note.body.toLowerCase().includes(normalizedQuery) ||
-            note.labels.some((lbl) => lbl.toLowerCase().includes(normalizedQuery)),
-        )
-      : activeNotes;
 
     const dependsEdges = edges.filter((e) => e.relation === 'depends_on').length;
     const relatesEdges = edges.filter((e) => e.relation === 'relates_to').length;
@@ -88,16 +77,12 @@ export function App() {
 
     return {
       activeNotes,
-      pinnedNotes,
-      archivedCount,
-      trashedCount,
-      matchedNotes,
       dependsEdges,
       relatesEdges,
       evolvesEdges,
       recommendedNote,
     };
-  }, [board.notes, edges, filters.query, analysis.recommendedFirstId]);
+  }, [board.notes, edges, analysis.recommendedFirstId]);
 
   const handleSwitchView = (option: ViewOption) => {
     if (board.activeView === option.id) return;
@@ -218,54 +203,7 @@ export function App() {
           </section>
         ) : null}
 
-        {isHydrated && board.activeView === 'keep' && (
-          <section className="view-panel" aria-labelledby="keep-view-heading">
-            <div className="view-header">
-              <h1 id="keep-view-heading" tabIndex={-1}>
-                Keep Notes
-              </h1>
-              <p className="view-lead">
-                มุมมองจดบันทึกเร็วแบบการ์ด ปักหมุด ค้นหา และจัดหมวดหมู่ด้วยสี
-              </p>
-            </div>
-
-            <div className="metrics-grid">
-              <article className="metric-card">
-                <span className="metric-label">โน้ตที่ใช้งานอยู่</span>
-                <strong className="metric-value">{metrics.activeNotes.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">ปักหมุด (Pinned)</span>
-                <strong className="metric-value">{metrics.pinnedNotes.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">ตรงกับคำค้นหา</span>
-                <strong className="metric-value">{metrics.matchedNotes.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">คลังเก็บ / ถังขยะ</span>
-                <strong className="metric-value">
-                  {metrics.archivedCount} / {metrics.trashedCount}
-                </strong>
-              </article>
-            </div>
-
-            <div className="placeholder-box">
-              <h2>รายการโน้ตล่าสุด ({metrics.matchedNotes.length})</h2>
-              <ul className="preview-list">
-                {metrics.matchedNotes.map((note) => (
-                  <li key={note.id} className="preview-item" data-color={note.color}>
-                    <strong>{note.title || '(ไม่มีหัวข้อ)'}</strong>
-                    <span className="preview-meta">
-                      {note.pinned ? '📌 Pinned · ' : ''}
-                      {note.status} · {note.labels.join(', ') || 'ไม่มีป้ายกำกับ'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
+        {isHydrated && board.activeView === 'keep' && <KeepGridView />}
 
         {isHydrated && board.activeView === 'canvas' && (
           <section className="view-panel" aria-labelledby="canvas-view-heading">
@@ -356,6 +294,8 @@ export function App() {
           </section>
         )}
       </main>
+
+      <NoteEditorDialog />
     </div>
   );
 }

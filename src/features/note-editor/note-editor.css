@@ -1,0 +1,245 @@
+@layer components {
+  /* Scope layout strictly to [open] so native closed dialog remains hidden */
+  dialog.note-editor-dialog[open] {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-3);
+    inline-size: min(94vw, 40rem);
+    max-inline-size: min(94vw, 40rem);
+    max-block-size: 88dvb;
+    padding: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--note-bg-default);
+    color: var(--text-primary);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  }
+
+  dialog.note-editor-dialog[data-color='coral'] {
+    background-color: var(--note-bg-coral);
+  }
+  dialog.note-editor-dialog[data-color='peach'] {
+    background-color: var(--note-bg-peach);
+  }
+  dialog.note-editor-dialog[data-color='sand'] {
+    background-color: var(--note-bg-sand);
+  }
+  dialog.note-editor-dialog[data-color='mint'] {
+    background-color: var(--note-bg-mint);
+  }
+  dialog.note-editor-dialog[data-color='sage'] {
+    background-color: var(--note-bg-sage);
+  }
+  dialog.note-editor-dialog[data-color='fog'] {
+    background-color: var(--note-bg-fog);
+  }
+  dialog.note-editor-dialog[data-color='storm'] {
+    background-color: var(--note-bg-storm);
+  }
+  dialog.note-editor-dialog[data-color='dusk'] {
+    background-color: var(--note-bg-dusk);
+  }
+  dialog.note-editor-dialog[data-color='blossom'] {
+    background-color: var(--note-bg-blossom);
+  }
+
+  .editor-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .editor-badges,
+  .editor-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .editor-dialog-form {
+    display: inline-flex;
+  }
+
+  .editor-close-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+    padding-block: 0.3rem;
+    border: 1px solid rgb(128 128 128 / 0.35);
+    border-radius: var(--radius-sm);
+    background-color: rgb(255 255 255 / 0.45);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .editor-close-button:hover {
+    background-color: rgb(128 128 128 / 0.16);
+  }
+
+  .editor-body-scroll {
+    display: grid;
+    gap: var(--space-4);
+    overflow-y: auto;
+    padding-inline-end: var(--space-1);
+  }
+
+  .editor-field-group {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .editor-title-input {
+    inline-size: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding-block: var(--space-1);
+  }
+
+  .editor-body-textarea {
+    inline-size: 100%;
+    border: 1px solid rgb(128 128 128 / 0.28);
+    border-radius: var(--radius-sm);
+    background-color: rgb(255 255 255 / 0.3);
+    padding: var(--space-2);
+    resize: vertical;
+    min-block-size: 6rem;
+    font-size: 0.95rem;
+  }
+
+  .editor-section {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+  }
+
+  .editor-section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .editor-checklist {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .editor-checklist-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .editor-checklist-input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    padding-inline: var(--space-2);
+    padding-block: 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  .editor-checklist-input:focus {
+    border-color: rgb(128 128 128 / 0.4);
+    background-color: rgb(255 255 255 / 0.35);
+    outline: none;
+  }
+
+  .editor-checklist-input[data-checked='true'] {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  .editor-inline-add {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .editor-inline-add input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+    padding-block: 0.35rem;
+    border: 1px solid rgb(128 128 128 / 0.35);
+    border-radius: var(--radius-sm);
+    background-color: rgb(255 255 255 / 0.35);
+    font-size: 0.88rem;
+  }
+
+  .editor-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-3);
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+  }
+
+  .editor-meta-field {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .editor-meta-field select,
+  .editor-meta-field input {
+    inline-size: 100%;
+    padding-inline: var(--space-2);
+    padding-block: 0.35rem;
+    border: 1px solid rgb(128 128 128 / 0.35);
+    border-radius: var(--radius-sm);
+    background-color: rgb(255 255 255 / 0.35);
+    font-size: 0.88rem;
+  }
+
+  .editor-label-list,
+  .editor-suggested-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .editor-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid rgb(128 128 128 / 0.22);
+  }
+
+  .editor-footer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .danger-text-button {
+    color: #dc2626;
+  }
+
+  :is(
+      .editor-close-button,
+      .editor-title-input,
+      .editor-body-textarea,
+      .editor-inline-add input,
+      .editor-meta-field select,
+      .editor-meta-field input
+    ):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
