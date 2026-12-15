@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import {
   GitBranch,
   Network,
@@ -16,7 +16,9 @@ import {
 } from './store/useWorkspaceStore.ts';
 import { announceLive, withViewTransition } from './lib/webPlatform.ts';
 import { KeepGridView } from './features/keep-grid/index.ts';
+import { NodeCanvasView } from './features/node-canvas/index.ts';
 import { NoteEditorDialog } from './features/note-editor/index.ts';
+import { WorkflowPlannerView } from './features/workflow-planner/index.ts';
 
 interface ViewOption {
   id: WorkspaceView;
@@ -48,8 +50,6 @@ const VIEW_OPTIONS: readonly ViewOption[] = [
 
 export function App() {
   const board = useWorkspaceStore((state) => state.board);
-  const edges = useWorkspaceStore((state) => state.edges);
-  const analysis = useWorkspaceStore((state) => state.analysis);
   const filters = useWorkspaceStore((state) => state.filters);
   const isHydrated = useWorkspaceStore((state) => state.isHydrated);
   const setActiveView = useWorkspaceStore((state) => state.setActiveView);
@@ -63,26 +63,6 @@ export function App() {
   useEffect(() => {
     void hydrateWorkspaceStore();
   }, []);
-
-  const metrics = useMemo(() => {
-    const activeNotes = board.notes.filter((n) => !n.archived && !n.trashed);
-
-    const dependsEdges = edges.filter((e) => e.relation === 'depends_on').length;
-    const relatesEdges = edges.filter((e) => e.relation === 'relates_to').length;
-    const evolvesEdges = edges.filter((e) => e.relation === 'evolves_into').length;
-
-    const recommendedNote = analysis.recommendedFirstId
-      ? board.notes.find((n) => n.id === analysis.recommendedFirstId) ?? null
-      : null;
-
-    return {
-      activeNotes,
-      dependsEdges,
-      relatesEdges,
-      evolvesEdges,
-      recommendedNote,
-    };
-  }, [board.notes, edges, analysis.recommendedFirstId]);
 
   const handleSwitchView = (option: ViewOption) => {
     if (board.activeView === option.id) return;
@@ -205,94 +185,9 @@ export function App() {
 
         {isHydrated && board.activeView === 'keep' && <KeepGridView />}
 
-        {isHydrated && board.activeView === 'canvas' && (
-          <section className="view-panel" aria-labelledby="canvas-view-heading">
-            <div className="view-header">
-              <h1 id="canvas-view-heading" tabIndex={-1}>
-                Node Canvas
-              </h1>
-              <p className="view-lead">
-                มุมมองกระดานเชื่อมโยงไอเดียแบบ 2 มิติ จัดกลุ่ม และลากเส้นความสัมพันธ์
-              </p>
-            </div>
+        {isHydrated && board.activeView === 'canvas' && <NodeCanvasView />}
 
-            <div className="metrics-grid">
-              <article className="metric-card">
-                <span className="metric-label">โหนดบน Canvas</span>
-                <strong className="metric-value">{metrics.activeNotes.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">เส้นเชื่อมทั้งหมด</span>
-                <strong className="metric-value">{edges.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">กลุ่มโหนด (Groups)</span>
-                <strong className="metric-value">{board.groups.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">ไอเดียที่ยังไม่เชื่อม</span>
-                <strong className="metric-value">
-                  {analysis.isolatedIdeaIds.length}
-                </strong>
-              </article>
-            </div>
-
-            <div className="placeholder-box">
-              <h2>สรุปความสัมพันธ์ของกราฟ</h2>
-              <p className="view-lead">
-                depends_on: {metrics.dependsEdges} · relates_to:{' '}
-                {metrics.relatesEdges} · evolves_into: {metrics.evolvesEdges}
-              </p>
-            </div>
-          </section>
-        )}
-
-        {isHydrated && board.activeView === 'workflow' && (
-          <section className="view-panel" aria-labelledby="workflow-view-heading">
-            <div className="view-header">
-              <h1 id="workflow-view-heading" tabIndex={-1}>
-                Workflow Planner
-              </h1>
-              <p className="view-lead">
-                จัดลำดับสิ่งที่ควรเริ่มก่อน-หลัง คำนวณ Critical Path และตรวจจับวงจรติดขัด
-              </p>
-            </div>
-
-            <div className="metrics-grid">
-              <article className="metric-card">
-                <span className="metric-label">Start Here พร้อมเริ่ม</span>
-                <strong className="metric-value">
-                  {analysis.startHereIds.length}
-                </strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">ลำดับขั้น (Stages)</span>
-                <strong className="metric-value">{analysis.stages.length}</strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">Critical Path</span>
-                <strong className="metric-value">
-                  {analysis.criticalPathIds.length} งาน
-                </strong>
-              </article>
-              <article className="metric-card">
-                <span className="metric-label">Cycle Warnings</span>
-                <strong className="metric-value">
-                  {analysis.cycleNodeIds.length}
-                </strong>
-              </article>
-            </div>
-
-            <div className="placeholder-box">
-              <h2>แนะนำให้เริ่มทำอันดับแรก (Recommended #1)</h2>
-              <p className="view-lead">
-                {metrics.recommendedNote
-                  ? `${metrics.recommendedNote.title} — ปลดล็อกงานถัดไปได้ ${analysis.startCandidates[0]?.unlocksCount ?? 0} รายการ`
-                  : 'ยังไม่มีงานที่พร้อมเริ่มในขณะนี้'}
-              </p>
-            </div>
-          </section>
-        )}
+        {isHydrated && board.activeView === 'workflow' && <WorkflowPlannerView />}
       </main>
 
       <NoteEditorDialog />

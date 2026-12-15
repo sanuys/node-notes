@@ -8,3 +8,4 @@
  * - ExportMarkdownAction: Calls `exportWorkflowToMarkdown()` for 1-click TODO.md download/copy
  */
 export const WORKFLOW_PLANNER_MODULE_ID = 'workflow-planner' as const;
+export { WorkflowPlannerView } from './WorkflowPlannerView.tsx';
