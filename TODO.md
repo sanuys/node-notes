@@ -28,19 +28,19 @@
 - [x] พัฒนา **Note Editor Modal (`src/features/note-editor/`)**:
   - [x] ใช้ `<dialog>` + `showModal()` + `attachDialogLightDismissFallback()`
   - [x] Popover เลือกสี 10 เฉด, Labels, และเมนู "Connect to…" (WCAG 2.5.7 non-drag alternative)
-- [ ] พัฒนา **Canvas View (`src/features/node-canvas/`)**:
-  - [ ] Custom Note Node แสดง Title, Status badge, Start-Here badge, และ Handles
-  - [ ] Typed Edges (`depends_on`, `relates_to`, `evolves_into`) พร้อม Edge Label และเมนูเปลี่ยนประเภทเส้น
-- [ ] พัฒนา **Workflow View (`src/features/workflow-planner/`)**:
-  - [ ] แสดง Recommended #1 First Step + Start Here cards + Execution Stages
-  - [ ] Highlight Critical Path, แจ้งเตือน Circular Dependency, และปุ่ม Export `TODO.md`
+- [x] พัฒนา **Canvas View (`src/features/node-canvas/`)**:
+  - [x] Custom Note Node แสดง Title, Status badge, Start-Here badge, และ Handles
+  - [x] Typed Edges (`depends_on`, `relates_to`, `evolves_into`) พร้อม Edge Label และเมนูเปลี่ยนประเภทเส้น
+- [x] พัฒนา **Workflow View (`src/features/workflow-planner/`)**:
+  - [x] แสดง Recommended #1 First Step + Start Here cards + Execution Stages
+  - [x] Highlight Critical Path, แจ้งเตือน Circular Dependency, และปุ่ม Export `TODO.md`
 
 ---
 
 ## 🟩 Phase 2: UX, Auto-Layout & Clusters
-- [ ] เชื่อม `@dagrejs/dagre` สำหรับจัดเรียง Node อัตโนมัติ (Left-to-Right / Top-to-Bottom)
+- [x] เชื่อม `@dagrejs/dagre` สำหรับจัดเรียง Node อัตโนมัติ (Left-to-Right / Top-to-Bottom)
 - [ ] รองรับ `NoteGroup` (Cluster Frame) สำหรับจัดกลุ่มโน้ตบน Canvas
-- [ ] Search & Filter Bar (`<search>`) กรองตามคำค้น, สี, Label และสถานะ
+- [x] Search & Filter Bar (`<search>`) กรองตามคำค้น, สี, Label และสถานะ
 - [ ] Keyboard Navigation & Shortcuts (`N` สร้างโน้ตใหม่, `1/2/3` สลับมุมมอง, `Ctrl+Z` Undo)
 - [ ] Import / Export Board JSON สำหรับสำรองและย้ายเครื่อง
 
