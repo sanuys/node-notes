@@ -18,16 +18,16 @@
 ---
 
 ## 🟨 Phase 1: Core MVP (3 Synchronized Views)
-- [ ] รัน `npm install` เพื่อติดตั้ง React 19, React Flow, Zustand, Zundo, Dexie, Dagre, Lucide
-- [ ] สร้าง `DexieNoteStorageAdapter` (`src/core/storage/dexieStorageAdapter.ts`) สำหรับบันทึกลง IndexedDB แบบ Local-First
-- [ ] พัฒนา `src/store/workspaceStore.ts` (Zustand + Zundo Undo/Redo + auto-recompute `WorkflowAnalysis`)
-- [ ] สร้าง App Shell & Top Navigation Bar พร้อม View Switcher (`Keep` / `Canvas` / `Workflow`) ผ่าน `withViewTransition()`
-- [ ] พัฒนา **Keep View (`src/features/keep-grid/`)**:
-  - [ ] แถบ Quick Capture ("จดโน้ต...") ขยายเมื่อโฟกัส + รองรับ Checklist/สี/Label
-  - [ ] Pinned Section & Masonry Grid รองรับ Archive/Trash และการสลับสถานะ (`idea` / `todo` / `in_progress` / `done`)
-- [ ] พัฒนา **Note Editor Modal (`src/features/note-editor/`)**:
-  - [ ] ใช้ `<dialog>` + `showModal()` + `attachDialogLightDismissFallback()`
-  - [ ] Popover เลือกสี 10 เฉด, Labels, และเมนู "Connect to…" (WCAG 2.5.7 non-drag alternative)
+- [x] รัน `npm install` เพื่อติดตั้ง React 19, React Flow, Zustand, Zundo, Dexie, Dagre, Lucide (เพิ่ม `@rollup/wasm-node` override สำหรับ Windows App Control)
+- [x] สร้าง `DexieNoteStorageAdapter` (`src/core/storage/dexieStorageAdapter.ts`) สำหรับบันทึกลง IndexedDB แบบ Local-First
+- [x] พัฒนา `src/store/useWorkspaceStore.ts` (Zustand + Zundo Undo/Redo + auto-recompute `WorkflowAnalysis`)
+- [x] สร้าง App Shell & Top Navigation Bar พร้อม View Switcher (`Keep` / `Canvas` / `Workflow`) ผ่าน `withViewTransition()`
+- [x] พัฒนา **Keep View (`src/features/keep-grid/`)**:
+  - [x] แถบ Quick Capture ("จดโน้ต...") ขยายเมื่อโฟกัส + รองรับ Checklist/สี/Label
+  - [x] Pinned Section & Masonry Grid รองรับ Archive/Trash และการสลับสถานะ (`idea` / `todo` / `in_progress` / `done`)
+- [x] พัฒนา **Note Editor Modal (`src/features/note-editor/`)**:
+  - [x] ใช้ `<dialog>` + `showModal()` + `attachDialogLightDismissFallback()`
+  - [x] Popover เลือกสี 10 เฉด, Labels, และเมนู "Connect to…" (WCAG 2.5.7 non-drag alternative)
 - [ ] พัฒนา **Canvas View (`src/features/node-canvas/`)**:
   - [ ] Custom Note Node แสดง Title, Status badge, Start-Here badge, และ Handles
   - [ ] Typed Edges (`depends_on`, `relates_to`, `evolves_into`) พร้อม Edge Label และเมนูเปลี่ยนประเภทเส้น
