@@ -1,32 +1,30 @@
 # 🤝 Fleet Protocol Handoff
 
-- **Updated:** 2026-12-17 11:30
+- **Updated:** 2026-12-17 11:55
 - **Workspace:** `d:\Projects\node-notes`
-- **Branch / Latest Commit:** `master @ 2b081e5`
-- **Active Task ID:** `p2-canvas-clusters` & `p2-shortcuts-and-backup` (Phase 2 Complete)
+- **Branch / Latest Commit:** `master @ ef112df`
+- **Active Task ID:** `p3-minimal-ui-redesign` (Phase 0–3 + Minimal UI Complete)
 
 ## ✓ Done (ทำอะไรไปแล้ว)
-- **Phase 0 (`eef5090`) & Infra (`fbc2f44`):** โครงสร้าง, PRD, มาตรฐานเว็บ, CSS Foundation, Domain Types, Core DAG Engine (`5/5 tests`), `@rollup/wasm-node` override.
-- **Phase 1 MVP (`6d09837`, `e961d7c`, `15f4552`, `5387530`):**
-  - Local-First Store (`DexieNoteStorageAdapter` + Zustand + Zundo Undo/Redo).
-  - **Keep View** (`QuickCaptureBar`, `KeepGridView`, `NoteCard`, `ColorPickerPopover`, `ConnectNotePopover`) + Native `<dialog>` `NoteEditorDialog`.
-  - **Canvas View** (`@xyflow/react` + `@dagrejs/dagre` LR/TB Auto-Layout, `NoteFlowNode`, `TypedRelationEdge`, WCAG 2.5.7 nudge bar).
-  - **Workflow Planner View** (`Recommended #1`, `Execution Stages`, `Critical Path`, `Cycle Warning`, Copy/Download/Preview `TODO.md`).
-- **Phase 2 (`2b081e5`):**
-  - **Cluster Frames (`p2-canvas-clusters`):** `GroupFlowNode.tsx` (`NodeResizer`, inline title edit, color cycle, Fit-to-Notes, delete group), `computeGroupBounds` in `layoutCanvas.ts`, world-coordinate `groupFrame` rendering, moving member notes with dragged group, re-fitting groups on Auto-Layout, and `<select aria-label="กลุ่มของโน้ต">` in selection bar.
-  - **Shortcuts & JSON Backup (`p2-shortcuts-and-backup`):** `exportCurrentBoardJson` / `importBoardJson` in `useWorkspaceStore.ts`, `useKeyboardShortcuts.ts` (`N`, `1/2/3`, `/`, `?`, Undo/Redo, skipping editable inputs & open `<dialog>`), `BackupPopover.tsx` (`popover="auto"`), `ShortcutsDialog.tsx` (native `<dialog>`), wired in `src/App.tsx`.
-  - **Verification:** `npm run typecheck` (`0`), `npm run test:core` (`5/5 pass`), `npm run build` (`0`, `1697 modules`, `dist/` built in `3.89s`).
+- **Security Audit & Global Skill Install (`002-ui-ux-pro-max-security-audit`):** ตรวจสอบความปลอดภัยของ `nextlevelbuilder/ui-ux-pro-max-skill` แล้วผ่าน 100% (ไม่มี network/shell execution อันตราย) และติดตั้งลง `C:\Users\FDT-CPE\.gemini\config\skills\ui-ux-pro-max\`.
+- **Phase 0 (`eef5090`) & Infra (`fbc2f44`):** โครงสร้าง, PRD, มาตรฐานเว็บ, CSS Foundation, Core DAG Engine (`workflowAnalyzer.ts`), `@rollup/wasm-node`.
+- **Phase 1 MVP (`6d09837`, `e961d7c`, `15f4552`, `5387530`):** Local-First Dexie + Zustand/Zundo Store, Keep View + Native `<dialog>` Editor, Canvas View (`@xyflow/react` + `@dagrejs/dagre`), Workflow Planner View + `TODO.md` Export.
+- **Phase 2 (`2b081e5`, `9a521f3`):** Cluster Frames (`GroupFlowNode`, `NodeResizer`, `computeGroupBounds`), Global Keyboard Shortcuts (`N`, `1/2/3`, `/`, `?`, Undo/Redo) + `<dialog>` Cheat Sheet, JSON Backup Import/Export.
+- **Phase 3 Core (`9d8ea36`):**
+  - **Multi-Board & PWA (`p3-multi-board-and-pwa`):** `deleteBoard`, `useBoardsStore`, `switchBoard`, `createNewBoard`, `renameCurrentBoard`, `deleteBoardById`, `BoardSwitcherPopover`, `public/manifest.webmanifest`, `public/icon.svg`, `public/sw.js`.
+  - **Local-First Smart Idea Linker (`p3-idea-linker`):** `ideaLinker.ts` (`Intl.Segmenter('th')` + IDF overlap + direction inference), `ideaLinker.test.ts` (6/6 tests), `IdeaLinkerPopover.tsx`.
+- **Minimal UI Redesign (`ef112df` · `p3-minimal-ui-redesign`):** รีดีไซน์ CSS ทั้ง 11 ไฟล์ด้วย `ui-ux-pro-max` (`Minimalism & Swiss Style`) + `modern-web-guidance` — Quiet palette (`#fafafa`/`#141517` + calm teal `#0f766e`/`#2dd4bf`, WCAG ≥ 4.5:1), translucent blur topbar, pill search, `tabular-nums`, hover/focus-revealed card actions (`@media (hover: none)` safe).
+- **Verification:** `npm run typecheck` (`0`), `npm run test:core` (`11/11 pass`), `npm run build` (`0`, `1704 modules`, CSS `96.27 kB`, JS `714.17 kB`, built in `3.51s`).
 
 ## ... Pending (ค้างอะไรอยู่ — จุดที่หยุดไว้)
-- **Phase 3 Roadmap:**
-  - Multi-board switcher (สร้าง/สลับ/ลบหลายบอร์ดแยกตามโปรเจกต์หรือรายวิชา ผ่าน `DexieNoteStorageAdapter.listBoards()`)
-  - PWA Offline Manifest & Service Worker
-  - Optional AI Idea Linker (แนะนำ Edge ที่น่าจะเชื่อมกันจากเนื้อหาโน้ต)
+- พร้อมใช้งานจริงครบทั้ง Phase 0–3 แล้ว! งานต่อยอดในอนาคต (Optional):
+  - Manual QA ในเบราว์เซอร์จริง (`npm run dev` / `npm run preview` ทดสอบ Offline Service Worker & Light/Dark mode)
+  - Code-splitting (`manualChunks`) หากต้องการลดขนาด bundle ของ `@xyflow/react` ลงต่ำกว่า 500 kB
 
 ## → Commitments & Deadlines (สัญญาอะไรกับใคร / เดดไลน์)
-- ใช้โปรโตคอล `fleet-dev` (`Tier 2: flash` สำหรับ UI/Component ทั่วไป) + `check-scope.mjs` + `docs/MODERN_WEB_STANDARDS.md` ก่อน commit ทุกงาน.
+- ใช้โปรโตคอล `fleet-dev` + `check-scope.mjs` + `docs/MODERN_WEB_STANDARDS.md` + `ui-ux-pro-max` สำหรับการแก้ไข UI/ฟีเจอร์ถัดไป
 - หมายเหตุสภาพแวดล้อม: ใน Windows sandbox `vite build` ติด `realpath` EPERM และ `git` อาจติด `.git/index.lock` Permission denied — ให้รัน `npm run build` / `git commit` แบบ `BypassSandbox: true` หาก sandbox บล็อก.
 
 ## ▶ First Step for Next Session (เริ่มต่อตรงนี้ทันที)
-1. ทดลองเปิดใช้งานจริงด้วย `npm run dev` ใน `d:\Projects\node-notes`
-2. หากเริ่มพัฒนา Phase 3: อ่าน `TODO.md` และสร้าง `.fleet/p3-multi-board/brief.md` เพื่อเพิ่มระบบสลับหลายบอร์ดบน `DexieNoteStorageAdapter`
+1. รัน `npm run dev` เพื่อพรีวิวและทดสอบ UI สไตล์ Minimal + ฟีเจอร์ Phase 3 ทั้งหมดในเบราว์เซอร์
+2. หรือรัน `npm run preview` (หลัง `npm run build`) เพื่อทดสอบติดตั้งเป็น PWA และการทำงานแบบ Offline

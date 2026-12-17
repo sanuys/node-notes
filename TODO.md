@@ -46,7 +46,8 @@
 
 ---
 
-## 🟪 Phase 3: Multi-Board, PWA & Extensions
-- [ ] ระบบหลาย Board (แยกโปรเจกต์/วิชา) พร้อม Board Switcher
-- [ ] PWA Offline Manifest & Service Worker
-- [ ] Optional AI Idea Linker (แนะนำ Edge ที่น่าจะเชื่อมกันจากเนื้อหาโน้ต)
+## 🟪 Phase 3: Multi-Board, PWA & Minimal Redesign (Completed)
+- [x] ระบบหลาย Board (แยกโปรเจกต์/วิชา) พร้อม Board Switcher (`BoardSwitcherPopover`, `deleteBoard`, `localStorage` persistence)
+- [x] PWA Offline Manifest & Service Worker (`public/manifest.webmanifest`, `public/icon.svg`, `public/sw.js`)
+- [x] Local-First Smart Idea Linker (`suggestIdeaLinks` + `ideaLinker.test.ts` + `IdeaLinkerPopover`)
+- [x] Minimalist & Swiss UI Redesign ด้วยสกิล `ui-ux-pro-max` + `modern-web-guidance` (ปรับ Palette 4.5:1+, Surface โปร่ง, `tabular-nums`, Hover/Focus-revealed actions)
