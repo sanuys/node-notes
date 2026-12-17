@@ -39,10 +39,10 @@
 
 ## 🟩 Phase 2: UX, Auto-Layout & Clusters
 - [x] เชื่อม `@dagrejs/dagre` สำหรับจัดเรียง Node อัตโนมัติ (Left-to-Right / Top-to-Bottom)
-- [ ] รองรับ `NoteGroup` (Cluster Frame) สำหรับจัดกลุ่มโน้ตบน Canvas
+- [x] รองรับ `NoteGroup` (Cluster Frame) สำหรับจัดกลุ่มโน้ตบน Canvas (`GroupFlowNode`, Resize, Fit-to-Notes, ย้ายสมาชิกตามกลุ่ม)
 - [x] Search & Filter Bar (`<search>`) กรองตามคำค้น, สี, Label และสถานะ
-- [ ] Keyboard Navigation & Shortcuts (`N` สร้างโน้ตใหม่, `1/2/3` สลับมุมมอง, `Ctrl+Z` Undo)
-- [ ] Import / Export Board JSON สำหรับสำรองและย้ายเครื่อง
+- [x] Keyboard Navigation & Shortcuts (`N` สร้างโน้ตใหม่, `1/2/3` สลับมุมมอง, `/` ค้นหา, `?` คีย์ลัด, `Ctrl+Z`/`Ctrl+Shift+Z` Undo/Redo)
+- [x] Import / Export Board JSON สำหรับสำรองและย้ายเครื่อง (`BackupPopover` + `exportCurrentBoardJson` / `importBoardJson`)
 
 ---
 
