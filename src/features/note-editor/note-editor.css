@@ -3,16 +3,16 @@
   dialog.note-editor-dialog[open] {
     display: grid;
     grid-template-rows: auto 1fr auto;
-    gap: var(--space-3);
+    gap: var(--space-4);
     inline-size: min(94vw, 40rem);
     max-inline-size: min(94vw, 40rem);
     max-block-size: 88dvb;
-    padding: var(--space-4);
+    padding: var(--space-5);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     background-color: var(--note-bg-default);
     color: var(--text-primary);
-    box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+    box-shadow: var(--shadow-lg);
   }
 
   dialog.note-editor-dialog[data-color='coral'] {
@@ -67,18 +67,21 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    padding-inline: var(--space-2);
-    padding-block: 0.3rem;
-    border: 1px solid rgb(128 128 128 / 0.35);
+    padding-inline: var(--space-3);
+    padding-block: 0.32rem;
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background-color: rgb(255 255 255 / 0.45);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
+    color: var(--text-primary);
     font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
+    transition: background-color 180ms var(--ease-out);
   }
 
   .editor-close-button:hover {
-    background-color: rgb(128 128 128 / 0.16);
+    background-color: var(--bg-elevated);
   }
 
   .editor-body-scroll {
@@ -99,34 +102,41 @@
     background: transparent;
     font-size: 1.25rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
     padding-block: var(--space-1);
   }
 
   .editor-body-textarea {
     inline-size: 100%;
-    border: 1px solid rgb(128 128 128 / 0.28);
-    border-radius: var(--radius-sm);
-    background-color: rgb(255 255 255 / 0.3);
-    padding: var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 55%, transparent);
+    padding: var(--space-3);
     resize: vertical;
-    min-block-size: 6rem;
-    font-size: 0.95rem;
+    min-block-size: 6.5rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
   }
 
   .editor-section {
     display: grid;
     gap: var(--space-2);
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-subtle);
   }
 
   .editor-section-title {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .editor-checklist {
@@ -138,6 +148,10 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .editor-checklist-row input[type='checkbox'] {
+    cursor: pointer;
   }
 
   .editor-checklist-input {
@@ -152,8 +166,9 @@
   }
 
   .editor-checklist-input:focus {
-    border-color: rgb(128 128 128 / 0.4);
-    background-color: rgb(255 255 255 / 0.35);
+    border-color: var(--border-strong);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
     outline: none;
   }
 
@@ -173,9 +188,10 @@
     min-inline-size: 0;
     padding-inline: var(--space-2);
     padding-block: 0.35rem;
-    border: 1px solid rgb(128 128 128 / 0.35);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background-color: rgb(255 255 255 / 0.35);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
     font-size: 0.88rem;
   }
 
@@ -183,8 +199,8 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: var(--space-3);
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-subtle);
   }
 
   .editor-meta-field {
@@ -197,9 +213,10 @@
     inline-size: 100%;
     padding-inline: var(--space-2);
     padding-block: 0.35rem;
-    border: 1px solid rgb(128 128 128 / 0.35);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background-color: rgb(255 255 255 / 0.35);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
     font-size: 0.88rem;
   }
 
@@ -217,7 +234,7 @@
     justify-content: space-between;
     gap: var(--space-2);
     padding-block-start: var(--space-3);
-    border-block-start: 1px solid rgb(128 128 128 / 0.22);
+    border-block-start: 1px solid var(--border-subtle);
   }
 
   .editor-footer-tools {
@@ -228,7 +245,7 @@
   }
 
   .danger-text-button {
-    color: #dc2626;
+    color: var(--color-danger);
   }
 
   :is(
@@ -241,5 +258,11 @@
     ):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-close-button {
+      transition: none;
+    }
   }
 }

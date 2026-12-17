@@ -6,7 +6,7 @@
   .backup-popover {
     inline-size: min(92vw, 21rem);
     gap: var(--space-3);
-    box-shadow: 0 12px 30px rgb(0 0 0 / 0.2);
+    box-shadow: var(--shadow-md);
   }
 
   .backup-popover-header {
@@ -17,8 +17,9 @@
   }
 
   .backup-popover-title {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .backup-close-button {
@@ -26,22 +27,26 @@
     align-items: center;
     gap: var(--space-1);
     padding-inline: var(--space-2);
-    padding-block: 0.2rem;
+    padding-block: 0.22rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background-color: var(--bg-elevated);
+    background-color: transparent;
+    color: var(--text-muted);
     font-size: 0.78rem;
     cursor: pointer;
+    transition: background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
   }
 
   .backup-close-button:hover {
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 
   .backup-popover-desc {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   .backup-actions {
@@ -60,42 +65,53 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
+    color: var(--text-primary);
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
   }
 
   .backup-action-button:hover:not(:disabled) {
-    background-color: var(--bg-canvas);
-    border-color: var(--color-accent);
+    background-color: var(--bg-card);
+    border-color: var(--border-strong);
   }
 
   .backup-action-button:disabled {
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
   .backup-feedback {
-    padding-inline: var(--space-2);
+    padding-inline: var(--space-3);
     padding-block: var(--space-2);
     border-radius: var(--radius-sm);
     font-size: 0.8rem;
-    line-height: 1.4;
+    line-height: 1.45;
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-elevated);
   }
 
   .backup-feedback[data-kind='status'] {
-    border-color: #16a34a;
+    border-color: var(--color-success-border);
+    background-color: var(--color-success-bg);
   }
 
   .backup-feedback[data-kind='alert'] {
-    border-color: #dc2626;
+    border-color: var(--color-danger-border);
+    background-color: var(--color-danger-bg);
   }
 
   :is(.backup-close-button, .backup-action-button):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .backup-close-button,
+    .backup-action-button {
+      transition: none;
+    }
   }
 }

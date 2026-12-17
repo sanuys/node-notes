@@ -7,6 +7,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    cursor: pointer;
   }
 
   .idea-linker-badge {
@@ -15,12 +16,13 @@
     justify-content: center;
     min-inline-size: 1.25rem;
     block-size: 1.25rem;
-    padding-inline: 0.3rem;
+    padding-inline: 0.35rem;
     border-radius: 999px;
     background-color: var(--color-accent);
     color: var(--color-accent-contrast);
     font-size: 0.72rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 1;
   }
 
@@ -33,7 +35,7 @@
   .idea-linker-popover {
     inline-size: min(92vw, 27rem);
     gap: var(--space-3);
-    box-shadow: 0 12px 30px rgb(0 0 0 / 0.22);
+    box-shadow: var(--shadow-md);
   }
 
   .idea-linker-header {
@@ -50,14 +52,15 @@
   }
 
   .idea-linker-title {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .idea-linker-desc {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   .idea-linker-close-button {
@@ -65,17 +68,20 @@
     align-items: center;
     gap: var(--space-1);
     padding-inline: var(--space-2);
-    padding-block: 0.2rem;
+    padding-block: 0.22rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background-color: var(--bg-elevated);
-    color: var(--text-primary);
+    background-color: transparent;
+    color: var(--text-muted);
     font-size: 0.78rem;
     cursor: pointer;
+    transition: background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
   }
 
   .idea-linker-close-button:hover {
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 
   .idea-linker-list {
@@ -92,9 +98,9 @@
     display: grid;
     gap: var(--space-2);
     padding-inline: var(--space-3);
-    padding-block: var(--space-2);
+    padding-block: var(--space-3);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background-color: var(--bg-elevated);
   }
 
@@ -156,6 +162,7 @@
     background-color: var(--bg-card);
     color: var(--text-primary);
     font-size: 0.8rem;
+    cursor: pointer;
   }
 
   .idea-linker-connect-button {
@@ -172,10 +179,11 @@
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    transition: opacity 180ms var(--ease-out);
   }
 
   .idea-linker-connect-button:hover {
-    filter: brightness(0.96);
+    opacity: 0.92;
   }
 
   .idea-linker-dismiss-button,
@@ -193,6 +201,8 @@
     font-size: 0.78rem;
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
   }
 
   .idea-linker-dismiss-button:hover,
@@ -205,7 +215,7 @@
     padding-block: var(--space-2);
     font-size: 0.82rem;
     color: var(--text-muted);
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   .idea-linker-footer {
@@ -216,13 +226,22 @@
   }
 
   :is(
-    .idea-linker-close-button,
-    .idea-linker-select,
-    .idea-linker-connect-button,
-    .idea-linker-dismiss-button,
-    .idea-linker-reset-button
-  ):focus-visible {
+      .idea-linker-close-button,
+      .idea-linker-select,
+      .idea-linker-connect-button,
+      .idea-linker-dismiss-button,
+      .idea-linker-reset-button
+    ):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .idea-linker-close-button,
+    .idea-linker-connect-button,
+    .idea-linker-dismiss-button,
+    .idea-linker-reset-button {
+      transition: none;
+    }
   }
 }

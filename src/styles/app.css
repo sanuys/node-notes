@@ -16,9 +16,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding-inline: var(--space-4);
+    padding-inline: var(--space-5);
     padding-block: var(--space-3);
     background-color: var(--bg-card);
+    background-color: color-mix(in srgb, var(--bg-card) 86%, transparent);
+    backdrop-filter: blur(12px);
     border-block-end: 1px solid var(--border-subtle);
   }
 
@@ -32,8 +34,8 @@
   .brand-mark {
     display: grid;
     place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
     border-radius: var(--radius-md);
     background-color: var(--color-accent);
     color: var(--color-accent-contrast);
@@ -42,12 +44,14 @@
 
   .brand-copy {
     display: grid;
+    gap: 0.1rem;
     min-inline-size: 0;
   }
 
   .brand-name {
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.98rem;
+    letter-spacing: -0.02em;
     line-height: 1.2;
   }
 
@@ -67,23 +71,36 @@
     flex: 1 1 16rem;
     max-inline-size: 28rem;
     padding-inline: var(--space-3);
-    padding-block: var(--space-1);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-subtle);
+    padding-block: 0.3rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
     background-color: var(--bg-elevated);
+    transition: border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out);
+  }
+
+  .topbar-search:hover {
+    border-color: var(--border-subtle);
   }
 
   .topbar-search:focus-within {
+    background-color: var(--bg-card);
+    border-color: var(--border-strong);
     outline: 2px solid var(--color-accent);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
 
   .topbar-search input {
     inline-size: 100%;
     border: 0;
     background: transparent;
-    padding-block: var(--space-1);
+    padding-block: 0.2rem;
+    font-size: 0.88rem;
     outline: none;
+  }
+
+  .topbar-search input::placeholder {
+    color: var(--text-muted);
   }
 
   .search-icon {
@@ -106,8 +123,8 @@
   }
 
   .view-switcher {
-    padding: var(--space-1);
-    border-radius: var(--radius-md);
+    padding: 0.2rem;
+    border-radius: 999px;
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
   }
@@ -122,25 +139,34 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background-color: transparent;
+    color: var(--text-primary);
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
   }
 
   .action-button,
   .view-tab {
     padding-inline: var(--space-3);
-    padding-block: var(--space-1);
-    font-size: 0.875rem;
+    padding-block: 0.32rem;
+    font-size: 0.85rem;
     font-weight: 500;
+  }
+
+  .view-tab {
+    border-radius: 999px;
+    color: var(--text-muted);
   }
 
   .action-button {
     border-color: var(--border-subtle);
-    background-color: var(--bg-card);
+    background-color: transparent;
   }
 
   .icon-button {
     padding: var(--space-1);
+    border-radius: 999px;
     color: var(--text-muted);
   }
 
@@ -148,10 +174,11 @@
   .view-tab:hover:not([data-active='true']),
   .icon-button:hover {
     background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 
   .action-button:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
@@ -159,6 +186,7 @@
     background-color: var(--color-accent);
     color: var(--color-accent-contrast);
     font-weight: 600;
+    box-shadow: var(--shadow-xs);
   }
 
   .action-button:focus-visible,
@@ -169,9 +197,9 @@
   }
 
   .workspace-main {
-    padding-inline: var(--space-4);
-    padding-block: var(--space-6);
-    max-inline-size: 72rem;
+    padding-inline: var(--space-5);
+    padding-block: var(--space-8);
+    max-inline-size: 80rem;
     inline-size: 100%;
     margin-inline: auto;
   }
@@ -188,6 +216,8 @@
 
   .view-header h1 {
     font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.25;
     inline-size: fit-content;
     view-transition-name: view-heading;
@@ -205,7 +235,8 @@
 
   .view-lead {
     color: var(--text-muted);
-    font-size: 0.95rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
   }
 
   .metrics-grid {
@@ -224,20 +255,23 @@
   }
 
   .metric-label {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
+    font-weight: 500;
     color: var(--text-muted);
   }
 
   .metric-value {
     font-size: 1.5rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
     line-height: 1.2;
   }
 
   .placeholder-box {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-4);
+    padding: var(--space-5);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-card);
@@ -245,6 +279,7 @@
 
   .placeholder-box h2 {
     font-size: 1.05rem;
+    letter-spacing: -0.02em;
   }
 
   .preview-list {
@@ -301,5 +336,15 @@
   .preview-meta {
     font-size: 0.8rem;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topbar-search,
+    .action-button,
+    .view-tab,
+    .icon-button {
+      transition: none;
+    }
   }
 }

@@ -40,7 +40,9 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
+    color: var(--text-primary);
     font-size: 0.84rem;
+    cursor: pointer;
   }
 
   .canvas-primary-button,
@@ -56,22 +58,24 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background-color: transparent;
+    color: var(--text-primary);
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease,
-      opacity 140ms ease;
+    transition: background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      opacity 180ms var(--ease-out);
   }
 
   .canvas-primary-button {
     padding-inline: var(--space-3);
-    padding-block: 0.4rem;
-    font-size: 0.85rem;
+    padding-block: 0.38rem;
+    font-size: 0.84rem;
     font-weight: 600;
     background-color: var(--color-accent);
     color: var(--color-accent-contrast);
   }
 
   .canvas-primary-button:hover:not(:disabled) {
-    filter: brightness(0.96);
+    opacity: 0.92;
   }
 
   .canvas-tool-button,
@@ -81,7 +85,7 @@
     font-size: 0.83rem;
     font-weight: 500;
     border-color: var(--border-subtle);
-    background-color: var(--bg-elevated);
+    background-color: transparent;
     color: var(--text-primary);
   }
 
@@ -99,12 +103,12 @@
   .canvas-tool-button:hover:not(:disabled):not([data-active='true']),
   .canvas-nudge-button:hover:not(:disabled),
   .canvas-node-btn:hover:not(:disabled) {
-    background-color: rgb(128 128 128 / 0.16);
+    background-color: var(--bg-elevated);
   }
 
   .canvas-tool-button:disabled,
   .canvas-nudge-button:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: not-allowed;
   }
 
@@ -120,6 +124,7 @@
     border: 1px solid var(--color-accent);
     border-radius: var(--radius-md);
     background-color: var(--bg-card);
+    box-shadow: var(--shadow-xs);
   }
 
   .canvas-selection-info {
@@ -161,19 +166,25 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    background-color: var(--bg-card);
+    background-color: var(--bg-canvas);
   }
 
   .canvas-stage .react-flow {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    --xy-background-pattern-color: var(--border-strong);
+  }
+
+  .canvas-stage .react-flow__background-pattern.dots {
+    fill: var(--border-strong);
+    opacity: 0.65;
   }
 
   .canvas-stage .react-flow__controls {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     overflow: hidden;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    box-shadow: var(--shadow-sm);
   }
 
   .canvas-stage .react-flow__controls-button {
@@ -191,6 +202,7 @@
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
   }
 
   /* Custom Note Node */
@@ -203,9 +215,10 @@
     border-radius: var(--radius-lg);
     background-color: var(--note-bg-default);
     color: var(--text-primary);
-    box-shadow: 0 3px 12px rgb(0 0 0 / 0.08);
-    transition: opacity 160ms ease, box-shadow 160ms ease,
-      border-color 160ms ease;
+    box-shadow: var(--shadow-sm);
+    transition: opacity 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
@@ -241,17 +254,17 @@
 
   .canvas-node[data-selected='true'] {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 2px var(--color-accent), 0 6px 18px rgb(0 0 0 / 0.14);
+    box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-md);
   }
 
   .canvas-node[data-critical='true'] {
-    border-color: #eab308;
-    box-shadow: 0 0 0 2px rgb(234 179 8 / 0.55);
+    border-color: var(--color-warning);
+    box-shadow: 0 0 0 1.5px var(--color-warning-border), var(--shadow-sm);
   }
 
   .canvas-node[data-cycle='true'] {
-    border-color: #dc2626;
-    box-shadow: 0 0 0 2px rgb(220 38 38 / 0.6);
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 1.5px var(--color-danger-border), var(--shadow-sm);
   }
 
   .canvas-node[data-dimmed='true'] {
@@ -260,12 +273,12 @@
 
   .canvas-node[data-done='true'] .canvas-node-title {
     text-decoration: line-through;
-    opacity: 0.78;
+    opacity: 0.72;
   }
 
   .canvas-handle {
-    inline-size: 0.68rem;
-    block-size: 0.68rem;
+    inline-size: 0.65rem;
+    block-size: 0.65rem;
     background-color: var(--color-accent);
     border: 2px solid var(--bg-card);
   }
@@ -280,7 +293,8 @@
   .canvas-node-title {
     font-size: 0.92rem;
     font-weight: 700;
-    line-height: 1.3;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
@@ -293,14 +307,15 @@
 
   .canvas-node-btn {
     padding: 0.28rem;
-    border: 1px solid rgb(128 128 128 / 0.28);
-    background-color: rgb(255 255 255 / 0.35);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
     color: var(--text-primary);
   }
 
   .canvas-node-btn[aria-pressed='true'] {
-    background-color: rgb(16 185 129 / 0.25);
-    border-color: rgb(16 185 129 / 0.55);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
   }
 
   .canvas-node-badges {
@@ -313,13 +328,16 @@
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
-    padding-inline: 0.4rem;
+    padding-inline: 0.42rem;
     padding-block: 0.1rem;
     border-radius: var(--radius-sm);
     font-size: 0.7rem;
     font-weight: 600;
-    border: 1px solid rgb(128 128 128 / 0.28);
-    background-color: rgb(255 255 255 / 0.45);
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 72%, transparent);
+    color: var(--text-primary);
   }
 
   .canvas-badge-recommended {
@@ -329,31 +347,34 @@
   }
 
   .canvas-badge-start {
-    background-color: rgb(34 197 94 / 0.2);
-    border-color: rgb(34 197 94 / 0.45);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
   }
 
   .canvas-badge-critical {
-    background-color: rgb(234 179 8 / 0.24);
-    border-color: rgb(234 179 8 / 0.6);
+    background-color: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
   }
 
   .canvas-badge-cycle {
-    background-color: rgb(220 38 38 / 0.2);
-    border-color: rgb(220 38 38 / 0.55);
+    background-color: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
   }
 
   .canvas-badge-status[data-status='done'] {
-    background-color: rgb(16 185 129 / 0.22);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
   }
 
   .canvas-badge-status[data-status='in_progress'] {
-    background-color: rgb(59 130 246 / 0.2);
+    background-color: var(--color-info-bg);
+    border-color: var(--color-info-border);
   }
 
   .canvas-node-body {
-    font-size: 0.8rem;
-    line-height: 1.4;
+    font-size: 0.81rem;
+    line-height: 1.45;
+    color: var(--text-primary);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -367,6 +388,7 @@
     align-items: center;
     gap: var(--space-1);
     font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
   }
 
@@ -377,11 +399,14 @@
   }
 
   .canvas-label-chip {
-    padding-inline: 0.38rem;
+    padding-inline: 0.4rem;
     padding-block: 0.08rem;
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
     font-size: 0.7rem;
-    background-color: rgb(128 128 128 / 0.16);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
+    color: var(--text-primary);
   }
 
   /* Cluster Group Frame Node */
@@ -393,17 +418,18 @@
     display: flex;
     flex-direction: column;
     padding: var(--space-3);
-    border: 1.5px dashed var(--border-subtle);
+    border: 1px dashed var(--border-strong);
     border-radius: var(--radius-lg);
     background-color: var(--bg-elevated);
     background-color: color-mix(
       in srgb,
-      var(--note-bg-default) 28%,
+      var(--note-bg-default) 32%,
       transparent
     );
     color: var(--text-primary);
-    transition: border-color 160ms ease, box-shadow 160ms ease,
-      background-color 160ms ease;
+    transition: border-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      background-color 180ms var(--ease-out);
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
@@ -411,41 +437,41 @@
 
   .canvas-group-node[data-color='coral'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-coral) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-coral) 34%, transparent);
   }
   .canvas-group-node[data-color='peach'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-peach) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-peach) 34%, transparent);
   }
   .canvas-group-node[data-color='sand'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-sand) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-sand) 34%, transparent);
   }
   .canvas-group-node[data-color='mint'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-mint) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-mint) 34%, transparent);
   }
   .canvas-group-node[data-color='sage'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-sage) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-sage) 34%, transparent);
   }
   .canvas-group-node[data-color='fog'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-fog) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-fog) 34%, transparent);
   }
   .canvas-group-node[data-color='storm'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-storm) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-storm) 34%, transparent);
   }
   .canvas-group-node[data-color='dusk'] {
     background-color: var(--bg-elevated);
-    background-color: color-mix(in srgb, var(--note-bg-dusk) 28%, transparent);
+    background-color: color-mix(in srgb, var(--note-bg-dusk) 34%, transparent);
   }
   .canvas-group-node[data-color='blossom'] {
     background-color: var(--bg-elevated);
     background-color: color-mix(
       in srgb,
-      var(--note-bg-blossom) 28%,
+      var(--note-bg-blossom) 34%,
       transparent
     );
   }
@@ -473,14 +499,16 @@
     border-radius: var(--radius-sm);
     background-color: transparent;
     color: var(--text-primary);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
+    letter-spacing: -0.015em;
     line-height: 1.3;
   }
 
   .canvas-group-title-input:hover {
     border-color: var(--border-subtle);
-    background-color: rgb(255 255 255 / 0.24);
+    background-color: var(--bg-card);
+    background-color: color-mix(in srgb, var(--bg-card) 55%, transparent);
   }
 
   .canvas-group-controls {
@@ -502,6 +530,7 @@
     color: var(--text-muted);
     font-size: 0.72rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .canvas-group-btn {
@@ -509,7 +538,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-1);
-    padding-inline: 0.42rem;
+    padding-inline: 0.45rem;
     padding-block: 0.24rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
@@ -518,8 +547,9 @@
     font-size: 0.74rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease,
-      opacity 140ms ease;
+    transition: background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      opacity 180ms var(--ease-out);
   }
 
   .canvas-group-btn:hover:not(:disabled) {
@@ -527,15 +557,15 @@
   }
 
   .canvas-group-btn[data-danger='true'] {
-    color: #dc2626;
+    color: var(--color-danger);
   }
 
   .canvas-group-btn[data-danger='true']:hover:not(:disabled) {
-    background-color: rgb(220 38 38 / 0.14);
+    background-color: var(--color-danger-bg);
   }
 
   .canvas-group-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: not-allowed;
   }
 
@@ -546,22 +576,23 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding-inline: 0.35rem;
-    padding-block: 0.15rem;
+    padding-inline: 0.4rem;
+    padding-block: 0.16rem;
     border-radius: 999px;
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-card);
     color: var(--text-primary);
     font-size: 0.72rem;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-xs);
   }
 
   .canvas-edge-pill[data-cycle='true'] {
-    border-color: #dc2626;
+    border-color: var(--color-danger);
   }
 
   .canvas-edge-pill[data-critical='true'] {
-    border-color: #eab308;
+    border-color: var(--color-warning);
   }
 
   .canvas-edge-pill[data-selected='true'] {
@@ -591,12 +622,12 @@
 
   .canvas-edge-delete-btn {
     padding: 0.2rem;
-    color: #dc2626;
+    color: var(--color-danger);
     border-radius: 999px;
   }
 
   .canvas-edge-delete-btn:hover {
-    background-color: rgb(220 38 38 / 0.14);
+    background-color: var(--color-danger-bg);
   }
 
   :is(
@@ -611,5 +642,19 @@
     ):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .canvas-primary-button,
+    .canvas-tool-button,
+    .canvas-nudge-button,
+    .canvas-node-btn,
+    .canvas-edge-relation-btn,
+    .canvas-edge-delete-btn,
+    .canvas-node,
+    .canvas-group-node,
+    .canvas-group-btn {
+      transition: none;
+    }
   }
 }

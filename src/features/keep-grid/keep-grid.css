@@ -1,6 +1,6 @@
 @layer components {
   .keep-grid-view {
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
 
   /* Filter Toolbar */
@@ -20,8 +20,8 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    padding: var(--space-1);
-    border-radius: var(--radius-md);
+    padding: 0.2rem;
+    border-radius: 999px;
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
   }
@@ -41,22 +41,29 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background-color: transparent;
+    color: var(--text-primary);
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease,
-      transform 120ms ease;
+    transition: background-color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      color 180ms var(--ease-out),
+      opacity 180ms var(--ease-out);
   }
 
   .bucket-tab {
     padding-inline: var(--space-3);
-    padding-block: var(--space-1);
-    font-size: 0.85rem;
+    padding-block: 0.28rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
     font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .bucket-tab[data-active='true'] {
     background-color: var(--color-accent);
     color: var(--color-accent-contrast);
     font-weight: 600;
+    box-shadow: var(--shadow-xs);
   }
 
   .facet-filters {
@@ -74,11 +81,12 @@
 
   .filter-pill {
     padding-inline: var(--space-2);
-    padding-block: 0.25rem;
+    padding-block: 0.26rem;
+    border-radius: 999px;
     font-size: 0.8rem;
     border-color: var(--border-subtle);
-    background-color: var(--bg-elevated);
-    color: var(--text-primary);
+    background-color: transparent;
+    color: var(--text-muted);
   }
 
   .filter-pill[data-active='true'] {
@@ -102,15 +110,19 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
+    color: var(--text-primary);
     font-size: 0.82rem;
+    cursor: pointer;
   }
 
   .subtle-button {
     padding-inline: var(--space-3);
     padding-block: 0.35rem;
     font-size: 0.84rem;
+    font-weight: 500;
     border-color: var(--border-subtle);
-    background-color: var(--bg-elevated);
+    background-color: transparent;
+    color: var(--text-primary);
   }
 
   .subtle-button[data-active='true'] {
@@ -124,7 +136,7 @@
   .connect-submit-button {
     padding-inline: var(--space-4);
     padding-block: 0.4rem;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     background-color: var(--color-accent);
     color: var(--color-accent-contrast);
@@ -135,18 +147,19 @@
   .bucket-tab:hover:not([data-active='true']),
   .card-icon-button:hover:not(:disabled),
   .popover-close-button:hover {
-    background-color: rgb(128 128 128 / 0.14);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 
   .primary-button:hover:not(:disabled),
   .connect-submit-button:hover:not(:disabled) {
-    filter: brightness(0.96);
+    opacity: 0.92;
   }
 
   .subtle-button:disabled,
   .primary-button:disabled,
   .connect-submit-button:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: not-allowed;
   }
 
@@ -161,12 +174,19 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-4);
     padding-block: var(--space-2);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     background-color: var(--bg-card);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
+  }
+
+  .quick-capture-collapsed:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
   }
 
   .quick-capture-trigger {
@@ -177,7 +197,7 @@
     color: var(--text-muted);
     padding-block: var(--space-1);
     cursor: text;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
   }
 
   .quick-capture-mode-button {
@@ -189,8 +209,14 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
+    color: var(--text-primary);
     font-size: 0.82rem;
     cursor: pointer;
+    transition: background-color 180ms var(--ease-out);
+  }
+
+  .quick-capture-mode-button:hover {
+    background-color: var(--bg-canvas);
   }
 
   .quick-capture-card {
@@ -200,7 +226,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     background-color: var(--note-bg-default);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+    box-shadow: var(--shadow-md);
   }
 
   .quick-capture-header {
@@ -214,7 +240,8 @@
     border: 0;
     background: transparent;
     font-size: 1.05rem;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     padding-block: var(--space-1);
     outline: none;
   }
@@ -224,8 +251,9 @@
     border: 0;
     background: transparent;
     resize: vertical;
-    min-block-size: 4rem;
+    min-block-size: 4.5rem;
     font-size: 0.94rem;
+    line-height: 1.55;
     outline: none;
   }
 
@@ -234,7 +262,7 @@
     display: grid;
     gap: var(--space-2);
     padding-block-start: var(--space-2);
-    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+    border-block-start: 1px solid var(--border-subtle);
   }
 
   .capture-checklist-items {
@@ -259,10 +287,11 @@
     flex: 1 1 auto;
     min-inline-size: 0;
     padding-inline: var(--space-2);
-    padding-block: 0.3rem;
-    border: 1px solid rgb(128 128 128 / 0.35);
+    padding-block: 0.32rem;
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background-color: rgb(255 255 255 / 0.35);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
     font-size: 0.86rem;
   }
 
@@ -285,7 +314,7 @@
     justify-content: space-between;
     gap: var(--space-2);
     padding-block-start: var(--space-2);
-    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+    border-block-start: 1px solid var(--border-subtle);
   }
 
   .quick-capture-tools,
@@ -337,17 +366,18 @@
   }
 
   .keep-section-heading {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.06em;
     color: var(--text-muted);
     text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
   }
 
   .notes-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-4);
     align-items: start;
   }
 
@@ -355,15 +385,20 @@
   .note-card {
     display: grid;
     gap: var(--space-2);
-    padding: var(--space-3);
+    padding: var(--space-4);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     background-color: var(--note-bg-default);
-    transition: box-shadow 140ms ease, border-color 140ms ease;
+    box-shadow: var(--shadow-xs);
+    transition: transform 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
   }
 
   .note-card:hover {
-    box-shadow: 0 4px 14px rgb(0 0 0 / 0.1);
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
   }
 
   .note-card[data-selected='true'] {
@@ -372,7 +407,7 @@
   }
 
   .note-card:has(:checked) .note-card-checklist {
-    border-inline-start: 2px solid rgb(128 128 128 / 0.25);
+    border-inline-start: 2px solid var(--border-subtle);
     padding-inline-start: var(--space-2);
   }
 
@@ -399,8 +434,9 @@
   }
 
   .note-card-title {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 700;
+    letter-spacing: -0.015em;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -410,7 +446,8 @@
   }
 
   .note-card-body {
-    font-size: 0.9rem;
+    font-size: 0.89rem;
+    line-height: 1.55;
     color: var(--text-primary);
     display: -webkit-box;
     -webkit-line-clamp: 5;
@@ -431,12 +468,15 @@
     align-items: center;
     gap: 0.25rem;
     padding-inline: 0.45rem;
-    padding-block: 0.12rem;
+    padding-block: 0.14rem;
     border-radius: var(--radius-sm);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    border: 1px solid rgb(128 128 128 / 0.28);
-    background-color: rgb(255 255 255 / 0.45);
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);
+    color: var(--text-primary);
   }
 
   .badge-recommended {
@@ -446,21 +486,23 @@
   }
 
   .badge-start-here {
-    background-color: rgb(34 197 94 / 0.18);
-    border-color: rgb(34 197 94 / 0.45);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
   }
 
   .badge-status[data-status='done'] {
-    background-color: rgb(16 185 129 / 0.18);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
   }
 
   .badge-status[data-status='in_progress'] {
-    background-color: rgb(59 130 246 / 0.16);
+    background-color: var(--color-info-bg);
+    border-color: var(--color-info-border);
   }
 
   .note-card-checklist {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.35rem;
   }
 
   .checklist-item-label {
@@ -468,12 +510,14 @@
     align-items: flex-start;
     gap: var(--space-2);
     font-size: 0.86rem;
+    line-height: 1.45;
     cursor: pointer;
   }
 
   .checklist-item-label input[type='checkbox'] {
-    margin-block-start: 0.2rem;
+    margin-block-start: 0.22rem;
     flex-shrink: 0;
+    cursor: pointer;
   }
 
   .checklist-item-label span[data-checked='true'] {
@@ -482,14 +526,20 @@
   }
 
   .note-card-checklist-more {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .inline-link-button {
     padding: 0;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
     text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .inline-link-button:hover {
+    color: var(--text-primary);
   }
 
   .note-card-labels {
@@ -503,11 +553,13 @@
     align-items: center;
     gap: 0.25rem;
     padding-inline: 0.45rem;
-    padding-block: 0.1rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-    background-color: rgb(128 128 128 / 0.15);
-    border: 1px solid rgb(128 128 128 / 0.22);
+    padding-block: 0.12rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    color: var(--text-primary);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
+    border: 1px solid var(--border-subtle);
   }
 
   .chip-remove-button {
@@ -516,8 +568,13 @@
     padding: 0.1rem;
     border: 0;
     background: transparent;
+    color: var(--text-muted);
     cursor: pointer;
     border-radius: var(--radius-sm);
+  }
+
+  .chip-remove-button:hover {
+    color: var(--text-primary);
   }
 
   .note-card-actions {
@@ -526,7 +583,19 @@
     align-items: center;
     gap: var(--space-1);
     padding-block-start: var(--space-2);
-    border-block-start: 1px solid rgb(128 128 128 / 0.2);
+    border-block-start: 1px solid var(--border-subtle);
+    opacity: 0.35;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .note-card:is(:hover, :focus-within) .note-card-actions {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .note-card-actions {
+      opacity: 1;
+    }
   }
 
   .card-icon-button {
@@ -540,7 +609,7 @@
   }
 
   .danger-icon-button {
-    color: #dc2626;
+    color: var(--color-danger);
   }
 
   .popover-trigger-wrap {
@@ -556,19 +625,21 @@
   }
 
   .popover-title {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .popover-close-button {
     padding-inline: var(--space-2);
-    padding-block: 0.15rem;
+    padding-block: 0.2rem;
     font-size: 0.78rem;
     border-color: var(--border-subtle);
+    color: var(--text-muted);
   }
 
   .color-picker-popover {
-    min-inline-size: 14rem;
+    min-inline-size: 14.5rem;
   }
 
   .color-swatches {
@@ -583,9 +654,15 @@
     inline-size: 2rem;
     block-size: 2rem;
     border-radius: 999px;
-    border: 2px solid var(--border-subtle);
+    border: 1.5px solid var(--border-strong);
     cursor: pointer;
     color: var(--text-primary);
+    transition: transform 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
+  }
+
+  .color-swatch:hover {
+    transform: scale(1.06);
   }
 
   .color-swatch[aria-pressed='true'] {
@@ -680,7 +757,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    padding: var(--space-1) var(--space-2);
+    padding-inline: var(--space-2);
+    padding-block: var(--space-1);
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
     font-size: 0.8rem;
@@ -707,7 +785,7 @@
     display: grid;
     justify-items: center;
     gap: var(--space-2);
-    padding: var(--space-6);
+    padding: var(--space-8);
     border: 1px dashed var(--border-subtle);
     border-radius: var(--radius-lg);
     background-color: var(--bg-card);
@@ -717,6 +795,7 @@
   .keep-empty-title {
     font-size: 1.05rem;
     font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   :is(
@@ -731,9 +810,34 @@
       .note-card-title-button,
       .note-card-body-button,
       .quick-capture-trigger,
-      .quick-capture-mode-button
+      .quick-capture-mode-button,
+      .chip-remove-button,
+      .inline-link-button
     ):focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bucket-tab,
+    .filter-pill,
+    .subtle-button,
+    .primary-button,
+    .card-icon-button,
+    .popover-close-button,
+    .connect-submit-button,
+    .inline-link-button,
+    .quick-capture-collapsed,
+    .quick-capture-mode-button,
+    .note-card,
+    .note-card-actions,
+    .color-swatch {
+      transition: none;
+    }
+
+    .note-card:hover,
+    .color-swatch:hover {
+      transform: none;
+    }
   }
 }
