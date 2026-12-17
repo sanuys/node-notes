@@ -20,6 +20,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  FolderPlus,
   LayoutGrid,
   Pencil,
   Plus,
@@ -27,11 +28,16 @@ import {
   X,
 } from 'lucide-react';
 import type { EdgeRelation } from '../../types/graph.ts';
-import type { NoteNode } from '../../types/note.ts';
+import type { NoteNode, NotePosition } from '../../types/note.ts';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore.ts';
 import { announceLive } from '../../lib/webPlatform.ts';
 import { EDGE_RELATION_OPTIONS } from '../keep-grid/noteMeta.ts';
-import { layoutCanvas, type CanvasLayoutDirection } from './layoutCanvas.ts';
+import {
+  computeGroupBounds,
+  layoutCanvas,
+  type CanvasLayoutDirection,
+} from './layoutCanvas.ts';
+import { GroupFlowNode, type GroupFlowNodeType } from './GroupFlowNode.tsx';
 import { NoteFlowNode, type NoteFlowNodeType } from './NoteFlowNode.tsx';
 import {
   TypedRelationEdge,
@@ -39,7 +45,10 @@ import {
 } from './TypedRelationEdge.tsx';
 import './node-canvas.css';
 
+type CanvasFlowNodeType = GroupFlowNodeType | NoteFlowNodeType;
+
 const nodeTypes: NodeTypes = {
+  groupFrame: GroupFlowNode,
   note: NoteFlowNode,
 };
 
@@ -63,6 +72,7 @@ function matchesSearchQuery(note: NoteNode, normalizedQuery: string): boolean {
 
 function NodeCanvasInner() {
   const notes = useWorkspaceStore((state) => state.board.notes);
+  const groups = useWorkspaceStore((state) => state.board.groups);
   const storeEdges = useWorkspaceStore((state) => state.edges);
   const analysis = useWorkspaceStore((state) => state.analysis);
   const filters = useWorkspaceStore((state) => state.filters);
@@ -71,14 +81,18 @@ function NodeCanvasInner() {
   const setSelectedNoteId = useWorkspaceStore((state) => state.setSelectedNoteId);
   const setEditingNoteId = useWorkspaceStore((state) => state.setEditingNoteId);
   const createNote = useWorkspaceStore((state) => state.createNote);
+  const updateNote = useWorkspaceStore((state) => state.updateNote);
   const moveNotePosition = useWorkspaceStore((state) => state.moveNotePosition);
   const connectNotes = useWorkspaceStore((state) => state.connectNotes);
+  const createGroup = useWorkspaceStore((state) => state.createGroup);
+  const updateGroup = useWorkspaceStore((state) => state.updateGroup);
 
   const { fitView } = useReactFlow();
 
   const [activeRelation, setActiveRelation] =
     useState<EdgeRelation>('depends_on');
   const [highlightInsights, setHighlightInsights] = useState<boolean>(true);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
   const activeNotes = useMemo(
     () => notes.filter((note) => !note.archived && !note.trashed),
@@ -132,41 +146,74 @@ function NodeCanvasInner() {
 
   const normalizedQuery = filters.query.trim().toLowerCase();
 
-  const mappedNodes: NoteFlowNodeType[] = useMemo(
-    () =>
-      activeNotes.map((note) => ({
-        id: note.id,
-        type: 'note',
-        position: note.position,
-        selected: note.id === selectedNoteId,
-        data: {
-          note,
-          stageIndex: stageByNoteId.get(note.id) ?? null,
-          isStartHere: startHereSet.has(note.id),
-          isRecommendedFirst: analysis.recommendedFirstId === note.id,
-          isCriticalPath: criticalPathSet.has(note.id),
-          isCycleNode: cycleNodeSet.has(note.id),
-          highlightInsights,
-          isDimmed:
-            normalizedQuery.length > 0 &&
-            !matchesSearchQuery(note, normalizedQuery),
-        },
-      })),
-    [
-      activeNotes,
-      selectedNoteId,
-      stageByNoteId,
-      startHereSet,
-      analysis.recommendedFirstId,
-      criticalPathSet,
-      cycleNodeSet,
-      highlightInsights,
-      normalizedQuery,
-    ],
-  );
+  const memberNotesByGroupId = useMemo(() => {
+    const map = new Map<string, NoteNode[]>();
+    for (const note of activeNotes) {
+      if (!note.groupId) continue;
+      const list = map.get(note.groupId);
+      if (list) {
+        list.push(note);
+      } else {
+        map.set(note.groupId, [note]);
+      }
+    }
+    return map;
+  }, [activeNotes]);
+
+  const mappedNodes: CanvasFlowNodeType[] = useMemo(() => {
+    const groupNodes: GroupFlowNodeType[] = groups.map((group) => ({
+      id: group.id,
+      type: 'groupFrame',
+      position: group.position,
+      zIndex: -1,
+      selected: selectedNoteId === null && group.id === selectedGroupId,
+      style: {
+        width: group.width,
+        height: group.height,
+      },
+      data: {
+        group,
+        memberNotes: memberNotesByGroupId.get(group.id) ?? [],
+      },
+    }));
+
+    const noteNodes: NoteFlowNodeType[] = activeNotes.map((note) => ({
+      id: note.id,
+      type: 'note',
+      position: note.position,
+      selected: note.id === selectedNoteId,
+      data: {
+        note,
+        stageIndex: stageByNoteId.get(note.id) ?? null,
+        isStartHere: startHereSet.has(note.id),
+        isRecommendedFirst: analysis.recommendedFirstId === note.id,
+        isCriticalPath: criticalPathSet.has(note.id),
+        isCycleNode: cycleNodeSet.has(note.id),
+        highlightInsights,
+        isDimmed:
+          normalizedQuery.length > 0 &&
+          !matchesSearchQuery(note, normalizedQuery),
+      },
+    }));
+
+    return [...groupNodes, ...noteNodes];
+  }, [
+    groups,
+    memberNotesByGroupId,
+    selectedGroupId,
+    activeNotes,
+    selectedNoteId,
+    stageByNoteId,
+    startHereSet,
+    analysis.recommendedFirstId,
+    criticalPathSet,
+    cycleNodeSet,
+    highlightInsights,
+    normalizedQuery,
+  ]);
 
   const [nodes, setNodes, onNodesChange] =
-    useNodesState<NoteFlowNodeType>(mappedNodes);
+    useNodesState<CanvasFlowNodeType>(mappedNodes);
 
   useEffect(() => {
     setNodes(mappedNodes);
@@ -237,17 +284,49 @@ function NodeCanvasInner() {
     [selectedNoteId, activeNoteMap],
   );
 
-  const handleNodeDragStop: OnNodeDrag<NoteFlowNodeType> = (_event, node) => {
+  const handleNodeDragStop: OnNodeDrag<CanvasFlowNodeType> = (_event, node) => {
     const rounded = {
       x: Math.round(node.position.x),
       y: Math.round(node.position.y),
     };
+
+    if (node.type === 'groupFrame') {
+      const prevGroup = groups.find((g) => g.id === node.id) ?? node.data.group;
+      const dx = rounded.x - prevGroup.position.x;
+      const dy = rounded.y - prevGroup.position.y;
+
+      updateGroup(prevGroup.id, { position: rounded });
+      if (dx !== 0 || dy !== 0) {
+        for (const memberNote of activeNotes) {
+          if (memberNote.groupId === prevGroup.id) {
+            moveNotePosition(memberNote.id, {
+              x: Math.round(memberNote.position.x + dx),
+              y: Math.round(memberNote.position.y + dy),
+            });
+          }
+        }
+      }
+
+      const groupTitle = prevGroup.title.trim() || 'กลุ่มไอเดียใหม่';
+      announceLive(`ย้ายกลุ่ม "${groupTitle}" แล้ว`);
+      return;
+    }
+
     moveNotePosition(node.id, rounded);
     const title = node.data.note.title.trim() || '(ไม่มีหัวข้อ)';
     announceLive(`ย้ายตำแหน่งโน้ต "${title}" แล้ว`);
   };
 
-  const handleNodeClick: NodeMouseHandler<NoteFlowNodeType> = (_event, node) => {
+  const handleNodeClick: NodeMouseHandler<CanvasFlowNodeType> = (
+    _event,
+    node,
+  ) => {
+    if (node.type === 'groupFrame') {
+      setSelectedNoteId(null);
+      setSelectedGroupId(node.id);
+      return;
+    }
+    setSelectedGroupId(null);
     setSelectedNoteId(node.id);
   };
 
@@ -267,6 +346,7 @@ function NodeCanvasInner() {
 
   const handleCreateCanvasNote = () => {
     const index = activeNotes.length;
+    setSelectedGroupId(null);
     const created = createNote({
       title: 'โน้ตใหม่บน Canvas',
       position: {
@@ -278,12 +358,47 @@ function NodeCanvasInner() {
     announceLive('สร้างโน้ตใหม่บน Canvas แล้ว');
   };
 
+  const handleCreateGroup = () => {
+    const created = createGroup({
+      title: 'กลุ่มไอเดียใหม่',
+      color: 'fog',
+      position: {
+        x: 80 + groups.length * 40,
+        y: 80 + groups.length * 40,
+      },
+      width: 420,
+      height: 280,
+    });
+    setSelectedNoteId(null);
+    setSelectedGroupId(created.id);
+    announceLive('สร้างกลุ่มไอเดียใหม่บน Canvas แล้ว');
+  };
+
   const handleAutoLayout = (direction: CanvasLayoutDirection) => {
     if (activeNotes.length === 0) return;
     const layoutItems = layoutCanvas(activeNotes, storeEdges, direction);
+    const nextPositionById = new Map<string, NotePosition>();
+
     for (const item of layoutItems) {
+      nextPositionById.set(item.noteId, item.position);
       moveNotePosition(item.noteId, item.position);
     }
+
+    const updatedActiveNotes = activeNotes.map((note) => {
+      const nextPos = nextPositionById.get(note.id);
+      return nextPos ? { ...note, position: nextPos } : note;
+    });
+
+    for (const group of groups) {
+      const members = updatedActiveNotes.filter(
+        (note) => note.groupId === group.id,
+      );
+      const bounds = computeGroupBounds(members);
+      if (bounds) {
+        updateGroup(group.id, bounds);
+      }
+    }
+
     requestAnimationFrame(() => {
       void fitView({ padding: 0.16, duration: 240 });
     });
@@ -354,6 +469,15 @@ function NodeCanvasInner() {
             <Plus size={15} aria-hidden="true" />
             <span>+ สร้างโน้ตบน Canvas</span>
           </button>
+
+          <button
+            type="button"
+            className="canvas-tool-button"
+            onClick={handleCreateGroup}
+          >
+            <FolderPlus size={15} aria-hidden="true" />
+            <span>+ สร้างกลุ่ม</span>
+          </button>
         </div>
 
         <div className="canvas-toolbar-group">
@@ -414,6 +538,41 @@ function NodeCanvasInner() {
           </div>
 
           <div className="canvas-selection-controls">
+            <label className="canvas-relation-control">
+              <span className="canvas-control-label">กลุ่ม:</span>
+              <select
+                aria-label="กลุ่มของโน้ต"
+                value={
+                  selectedNote.groupId &&
+                  groups.some((group) => group.id === selectedNote.groupId)
+                    ? selectedNote.groupId
+                    : ''
+                }
+                onChange={(event) => {
+                  const nextGroupId = event.target.value || undefined;
+                  updateNote(selectedNote.id, { groupId: nextGroupId });
+                  const noteTitle = selectedNote.title.trim() || '(ไม่มีหัวข้อ)';
+                  if (nextGroupId) {
+                    const targetGroup = groups.find((g) => g.id === nextGroupId);
+                    const groupTitle =
+                      targetGroup?.title.trim() || 'กลุ่มไอเดียใหม่';
+                    announceLive(
+                      `ย้ายโน้ต "${noteTitle}" เข้ากลุ่ม "${groupTitle}" แล้ว`,
+                    );
+                  } else {
+                    announceLive(`นำโน้ต "${noteTitle}" ออกจากกลุ่มแล้ว`);
+                  }
+                }}
+              >
+                <option value="">ไม่อยู่ในกลุ่ม</option>
+                {groups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.title.trim() || '(ไม่มีชื่อกลุ่ม)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               className="canvas-tool-button"
@@ -487,7 +646,10 @@ function NodeCanvasInner() {
           onNodesChange={onNodesChange}
           onNodeDragStop={handleNodeDragStop}
           onNodeClick={handleNodeClick}
-          onPaneClick={() => setSelectedNoteId(null)}
+          onPaneClick={() => {
+            setSelectedNoteId(null);
+            setSelectedGroupId(null);
+          }}
           onConnect={handleConnect}
           colorMode="system"
           fitView
@@ -502,7 +664,10 @@ function NodeCanvasInner() {
             pannable
             zoomable
             nodeColor={(node) => {
-              const typedNode = node as NoteFlowNodeType;
+              const typedNode = node as CanvasFlowNodeType;
+              if (typedNode.type === 'groupFrame') {
+                return 'rgb(128 128 128 / 0.22)';
+              }
               if (typedNode.data?.isCycleNode) return '#dc2626';
               if (
                 highlightInsights &&

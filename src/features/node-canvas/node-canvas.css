@@ -384,6 +384,161 @@
     background-color: rgb(128 128 128 / 0.16);
   }
 
+  /* Cluster Group Frame Node */
+  .canvas-group-node {
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 16.25rem;
+    min-block-size: 11.25rem;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3);
+    border: 1.5px dashed var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-elevated);
+    background-color: color-mix(
+      in srgb,
+      var(--note-bg-default) 28%,
+      transparent
+    );
+    color: var(--text-primary);
+    transition: border-color 160ms ease, box-shadow 160ms ease,
+      background-color 160ms ease;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .canvas-group-node[data-color='coral'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-coral) 28%, transparent);
+  }
+  .canvas-group-node[data-color='peach'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-peach) 28%, transparent);
+  }
+  .canvas-group-node[data-color='sand'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-sand) 28%, transparent);
+  }
+  .canvas-group-node[data-color='mint'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-mint) 28%, transparent);
+  }
+  .canvas-group-node[data-color='sage'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-sage) 28%, transparent);
+  }
+  .canvas-group-node[data-color='fog'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-fog) 28%, transparent);
+  }
+  .canvas-group-node[data-color='storm'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-storm) 28%, transparent);
+  }
+  .canvas-group-node[data-color='dusk'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(in srgb, var(--note-bg-dusk) 28%, transparent);
+  }
+  .canvas-group-node[data-color='blossom'] {
+    background-color: var(--bg-elevated);
+    background-color: color-mix(
+      in srgb,
+      var(--note-bg-blossom) 28%,
+      transparent
+    );
+  }
+
+  .canvas-group-node[data-selected='true'] {
+    border-style: solid;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  .canvas-group-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .canvas-group-title-input {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+    padding-inline: 0.4rem;
+    padding-block: 0.2rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .canvas-group-title-input:hover {
+    border-color: var(--border-subtle);
+    background-color: rgb(255 255 255 / 0.24);
+  }
+
+  .canvas-group-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .canvas-group-count {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.45rem;
+    padding-block: 0.14rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background-color: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .canvas-group-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding-inline: 0.42rem;
+    padding-block: 0.24rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.74rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease,
+      opacity 140ms ease;
+  }
+
+  .canvas-group-btn:hover:not(:disabled) {
+    background-color: var(--bg-elevated);
+  }
+
+  .canvas-group-btn[data-danger='true'] {
+    color: #dc2626;
+  }
+
+  .canvas-group-btn[data-danger='true']:hover:not(:disabled) {
+    background-color: rgb(220 38 38 / 0.14);
+  }
+
+  .canvas-group-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   /* Custom Edge Pill */
   .canvas-edge-pill {
     position: absolute;
@@ -449,6 +604,8 @@
       .canvas-tool-button,
       .canvas-nudge-button,
       .canvas-node-btn,
+      .canvas-group-btn,
+      .canvas-group-title-input,
       .canvas-edge-relation-btn,
       .canvas-edge-delete-btn
     ):focus-visible {

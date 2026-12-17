@@ -744,3 +744,50 @@ export function hydrateWorkspaceStore(): Promise<void> {
 
   return hydrationPromise;
 }
+
+/**
+ * Serializes the current workspace board and edges as a schemaVersion 1 JSON snapshot.
+ * Attempts to persist the snapshot to IndexedDB first, ignoring storage errors so export still succeeds.
+ */
+export async function exportCurrentBoardJson(): Promise<string> {
+  const { board, edges } = useWorkspaceStore.getState();
+  const snapshot: BoardSnapshot = {
+    board,
+    edges,
+    schemaVersion: 1,
+  };
+
+  try {
+    await storageAdapter.saveBoardSnapshot(snapshot);
+  } catch (error: unknown) {
+    console.warn('Failed to persist snapshot before JSON export:', error);
+  }
+
+  return JSON.stringify(snapshot, null, 2);
+}
+
+/**
+ * Validates and imports a schemaVersion 1 JSON snapshot, replacing the active board
+ * and resetting Zundo temporal undo/redo history cleanly.
+ */
+export async function importBoardJson(rawJson: string): Promise<BoardSnapshot> {
+  const snapshot = await storageAdapter.importJson(rawJson);
+  const temporalApi = useWorkspaceStore.temporal.getState();
+  temporalApi.pause();
+
+  try {
+    useWorkspaceStore.setState({
+      board: snapshot.board,
+      edges: snapshot.edges,
+      analysis: analyzeWorkflow(snapshot.board.notes, snapshot.edges),
+      selectedNoteId: null,
+      editingNoteId: null,
+      isHydrated: true,
+    });
+  } finally {
+    temporalApi.clear();
+    temporalApi.resume();
+  }
+
+  return snapshot;
+}

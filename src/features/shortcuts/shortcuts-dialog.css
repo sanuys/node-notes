@@ -1,0 +1,128 @@
+@layer components {
+  /* Scope layout strictly to [open] so native closed dialog remains hidden */
+  dialog.shortcuts-dialog[open] {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-3);
+    inline-size: min(92vw, 34rem);
+    max-inline-size: min(92vw, 34rem);
+    max-block-size: 86dvb;
+    padding: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  }
+
+  .shortcuts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .shortcuts-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .shortcuts-heading {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .shortcuts-dialog-form {
+    display: inline-flex;
+  }
+
+  .shortcuts-close-button,
+  .shortcuts-done-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-inline: var(--space-3);
+    padding-block: 0.35rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-elevated);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .shortcuts-close-button:hover,
+  .shortcuts-done-button:hover {
+    background-color: var(--bg-canvas);
+  }
+
+  .shortcuts-note {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .shortcuts-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    overflow-y: auto;
+    padding-inline-end: var(--space-1);
+  }
+
+  .shortcut-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    padding-block: var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-elevated);
+  }
+
+  .shortcut-keys {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .shortcut-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.45rem;
+    padding-block: 0.15rem;
+    border: 1px solid var(--border-subtle);
+    border-block-end-width: 2px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-card);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .shortcut-separator {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .shortcut-description {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+  }
+
+  .shortcuts-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  :is(.shortcuts-close-button, .shortcuts-done-button):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

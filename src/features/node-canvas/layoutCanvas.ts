@@ -9,8 +9,56 @@ export interface LayoutResultItem {
   position: NotePosition;
 }
 
+export interface GroupBounds {
+  position: NotePosition;
+  width: number;
+  height: number;
+}
+
 const DEFAULT_NODE_WIDTH = 272;
 const DEFAULT_NODE_HEIGHT = 176;
+
+const GROUP_PADDING_X = 36;
+const GROUP_PADDING_TOP = 58;
+const GROUP_PADDING_BOTTOM = 36;
+const GROUP_MIN_WIDTH = 300;
+const GROUP_MIN_HEIGHT = 200;
+
+/**
+ * Computes a padded bounding box in world coordinates around a group's member notes.
+ * Returns `null` when `memberNotes` is empty.
+ */
+export function computeGroupBounds(
+  memberNotes: readonly NoteNode[],
+): GroupBounds | null {
+  if (memberNotes.length === 0) {
+    return null;
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const note of memberNotes) {
+    minX = Math.min(minX, note.position.x);
+    minY = Math.min(minY, note.position.y);
+    maxX = Math.max(maxX, note.position.x + DEFAULT_NODE_WIDTH);
+    maxY = Math.max(maxY, note.position.y + DEFAULT_NODE_HEIGHT);
+  }
+
+  const rawWidth = maxX - minX + GROUP_PADDING_X * 2;
+  const rawHeight = maxY - minY + GROUP_PADDING_TOP + GROUP_PADDING_BOTTOM;
+
+  return {
+    position: {
+      x: Math.round(minX - GROUP_PADDING_X),
+      y: Math.round(minY - GROUP_PADDING_TOP),
+    },
+    width: Math.max(GROUP_MIN_WIDTH, Math.round(rawWidth)),
+    height: Math.max(GROUP_MIN_HEIGHT, Math.round(rawHeight)),
+  };
+}
 
 /**
  * Computes deterministic Dagre positions ('LR' or 'TB') for active notes.

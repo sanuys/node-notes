@@ -1,8 +1,14 @@
 export { NodeCanvasView } from './NodeCanvasView.tsx';
+export { GroupFlowNode } from './GroupFlowNode.tsx';
 export { NoteFlowNode } from './NoteFlowNode.tsx';
 export { TypedRelationEdge } from './TypedRelationEdge.tsx';
-export { layoutCanvas } from './layoutCanvas.ts';
-export type { CanvasLayoutDirection, LayoutResultItem } from './layoutCanvas.ts';
+export { computeGroupBounds, layoutCanvas } from './layoutCanvas.ts';
+export type {
+  CanvasLayoutDirection,
+  GroupBounds,
+  LayoutResultItem,
+} from './layoutCanvas.ts';
+export type { GroupFlowNodeData, GroupFlowNodeType } from './GroupFlowNode.tsx';
 export type { NoteFlowNodeData, NoteFlowNodeType } from './NoteFlowNode.tsx';
 export type {
   TypedRelationEdgeData,

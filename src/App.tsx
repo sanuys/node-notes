@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   GitBranch,
+  Keyboard,
   Network,
   Redo2,
   Search,
@@ -15,9 +16,12 @@ import {
   useWorkspaceStore,
 } from './store/useWorkspaceStore.ts';
 import { announceLive, withViewTransition } from './lib/webPlatform.ts';
+import { useKeyboardShortcuts } from './lib/useKeyboardShortcuts.ts';
+import { BackupPopover } from './features/data-transfer/index.ts';
 import { KeepGridView } from './features/keep-grid/index.ts';
 import { NodeCanvasView } from './features/node-canvas/index.ts';
 import { NoteEditorDialog } from './features/note-editor/index.ts';
+import { ShortcutsDialog } from './features/shortcuts/index.ts';
 import { WorkflowPlannerView } from './features/workflow-planner/index.ts';
 
 interface ViewOption {
@@ -54,35 +58,66 @@ export function App() {
   const isHydrated = useWorkspaceStore((state) => state.isHydrated);
   const setActiveView = useWorkspaceStore((state) => state.setActiveView);
   const setFilters = useWorkspaceStore((state) => state.setFilters);
+  const createNote = useWorkspaceStore((state) => state.createNote);
+  const setEditingNoteId = useWorkspaceStore((state) => state.setEditingNoteId);
 
   const pastCount = useTemporalStore((state) => state.pastStates.length);
   const futureCount = useTemporalStore((state) => state.futureStates.length);
   const undo = useTemporalStore((state) => state.undo);
   const redo = useTemporalStore((state) => state.redo);
 
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
   useEffect(() => {
     void hydrateWorkspaceStore();
   }, []);
 
-  const handleSwitchView = (option: ViewOption) => {
-    if (board.activeView === option.id) return;
-    withViewTransition(() => {
-      setActiveView(option.id);
-    }, option.headingId);
-    announceLive(`สลับไปยังมุมมอง ${option.label}`);
-  };
+  const handleSwitchView = useCallback(
+    (option: ViewOption) => {
+      if (board.activeView === option.id) return;
+      withViewTransition(() => {
+        setActiveView(option.id);
+      }, option.headingId);
+      announceLive(`สลับไปยังมุมมอง ${option.label}`);
+    },
+    [board.activeView, setActiveView],
+  );
 
-  const handleUndo = () => {
+  const handleUndo = useCallback(() => {
     if (pastCount === 0) return;
     undo();
     announceLive('ย้อนกลับการแก้ไขล่าสุด');
-  };
+  }, [pastCount, undo]);
 
-  const handleRedo = () => {
+  const handleRedo = useCallback(() => {
     if (futureCount === 0) return;
     redo();
     announceLive('ทำซ้ำการแก้ไข');
-  };
+  }, [futureCount, redo]);
+
+  useKeyboardShortcuts({
+    onCreateNote: () => {
+      const created = createNote({ title: '' });
+      setEditingNoteId(created.id);
+      announceLive('สร้างโน้ตใหม่ด้วยคีย์ลัดแล้ว');
+    },
+    onSwitchView: (view) => {
+      const match = VIEW_OPTIONS.find((opt) => opt.id === view);
+      if (match) {
+        handleSwitchView(match);
+      }
+    },
+    onFocusSearch: () => {
+      const searchInput = document.getElementById('workspace-search');
+      if (searchInput instanceof HTMLInputElement) {
+        searchInput.focus();
+        searchInput.select();
+      }
+    },
+    onOpenShortcuts: () => setShortcutsOpen(true),
+    onUndo: handleUndo,
+    onRedo: handleRedo,
+  });
 
   return (
     <div className="app-shell">
@@ -168,6 +203,19 @@ export function App() {
               );
             })}
           </nav>
+
+          <BackupPopover />
+
+          <button
+            type="button"
+            className="action-button"
+            onClick={() => setShortcutsOpen(true)}
+            aria-label="คีย์ลัดการใช้งาน (?)"
+            title="คีย์ลัด (?)"
+          >
+            <Keyboard size={16} aria-hidden="true" />
+            <span>?</span>
+          </button>
         </div>
       </header>
 
@@ -191,6 +239,10 @@ export function App() {
       </main>
 
       <NoteEditorDialog />
+      <ShortcutsDialog
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
     </div>
   );
 }
