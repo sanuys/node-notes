@@ -19,9 +19,13 @@ import type {
 } from './workspaceStore.types.ts';
 import { analyzeWorkflow } from '../core/graph/workflowAnalyzer.ts';
 import { DexieNoteStorageAdapter } from '../core/storage/dexieStorageAdapter.ts';
-import type { BoardSnapshot } from '../core/storage/storageAdapter.ts';
+import type {
+  BoardSnapshot,
+  BoardSummary,
+} from '../core/storage/storageAdapter.ts';
 
 export const DEFAULT_BOARD_ID = 'default-board';
+export const ACTIVE_BOARD_STORAGE_KEY = 'nodes-notes:active-board-id';
 
 const SAVE_DEBOUNCE_MS = 300;
 const storageAdapter = new DexieNoteStorageAdapter();
@@ -259,19 +263,70 @@ export function createSeedSnapshot(): BoardSnapshot {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let pendingSaveSnapshot: BoardSnapshot | null = null;
+let suppressNextPersist = false;
+
+function readStoredActiveBoardId(): string | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage.getItem(ACTIVE_BOARD_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredActiveBoardId(boardId: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(ACTIVE_BOARD_STORAGE_KEY, boardId);
+  } catch {
+    // Ignore storage access errors in SSR or private browsing modes
+  }
+}
+
+function cancelPendingBoardSave(boardId?: string): void {
+  if (saveTimer === undefined && pendingSaveSnapshot === null) {
+    return;
+  }
+  if (boardId && pendingSaveSnapshot && pendingSaveSnapshot.board.id !== boardId) {
+    return;
+  }
+  if (saveTimer !== undefined) {
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
+  }
+  pendingSaveSnapshot = null;
+}
+
+async function flushPendingBoardSave(): Promise<void> {
+  const snapshot = pendingSaveSnapshot;
+  if (!snapshot) return;
+  cancelPendingBoardSave();
+  try {
+    await storageAdapter.saveBoardSnapshot(snapshot);
+  } catch (error: unknown) {
+    console.error('Failed to flush pending board snapshot:', error);
+  }
+}
 
 function scheduleBoardSave(board: Board, edges: NoteEdge[]): void {
   if (saveTimer !== undefined) {
     clearTimeout(saveTimer);
   }
+  pendingSaveSnapshot = {
+    board,
+    edges,
+    schemaVersion: 1,
+  };
   saveTimer = setTimeout(() => {
     saveTimer = undefined;
+    const snapshot = pendingSaveSnapshot;
+    pendingSaveSnapshot = null;
+    if (!snapshot) return;
+
     void storageAdapter
-      .saveBoardSnapshot({
-        board,
-        edges,
-        schemaVersion: 1,
-      })
+      .saveBoardSnapshot(snapshot)
+      .then(() => refreshBoardsList())
       .catch((error: unknown) => {
         console.error('Failed to persist board snapshot:', error);
       });
@@ -678,11 +733,52 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
 
 // Persist board & edge changes after hydration (covers normal actions as well as undo/redo)
 useWorkspaceStore.subscribe((state, prevState) => {
-  if (!state.isHydrated) return;
+  if (!state.isHydrated || suppressNextPersist) return;
   if (state.board !== prevState.board || state.edges !== prevState.edges) {
     scheduleBoardSave(state.board, state.edges);
   }
 });
+
+export interface BoardsRegistryState {
+  boards: BoardSummary[];
+  setBoards: (boards: BoardSummary[]) => void;
+}
+
+/**
+ * Lightweight registry of persisted boards for the board switcher UI.
+ */
+export const useBoardsStore = create<BoardsRegistryState>((set) => ({
+  boards: [],
+  setBoards: (boards: BoardSummary[]) => set({ boards }),
+}));
+
+/**
+ * Reloads board summaries from IndexedDB into `useBoardsStore`.
+ */
+export async function refreshBoardsList(): Promise<void> {
+  try {
+    const boards = await storageAdapter.listBoards();
+    useBoardsStore.getState().setBoards(boards);
+  } catch (error: unknown) {
+    console.error('Failed to refresh boards list:', error);
+  }
+}
+
+function applyLoadedSnapshot(snapshot: BoardSnapshot): void {
+  suppressNextPersist = true;
+  try {
+    useWorkspaceStore.setState({
+      board: snapshot.board,
+      edges: snapshot.edges,
+      analysis: analyzeWorkflow(snapshot.board.notes, snapshot.edges),
+      selectedNoteId: null,
+      editingNoteId: null,
+      isHydrated: true,
+    });
+  } finally {
+    suppressNextPersist = false;
+  }
+}
 
 /**
  * Reactive hook for Zundo temporal Undo/Redo state.
@@ -696,7 +792,8 @@ export function useTemporalStore<T>(
 let hydrationPromise: Promise<void> | null = null;
 
 /**
- * Hydrates the workspace store from IndexedDB, seeding sample Thai/English data on empty DB.
+ * Hydrates the workspace store from IndexedDB, respecting persisted active board ID
+ * and seeding sample Thai/English data on an empty database.
  */
 export function hydrateWorkspaceStore(): Promise<void> {
   if (hydrationPromise) {
@@ -708,7 +805,15 @@ export function hydrateWorkspaceStore(): Promise<void> {
     temporalApi.pause();
 
     try {
-      let snapshot = await storageAdapter.loadBoardSnapshot(DEFAULT_BOARD_ID);
+      const storedBoardId = readStoredActiveBoardId();
+      let snapshot = storedBoardId
+        ? await storageAdapter.loadBoardSnapshot(storedBoardId)
+        : null;
+
+      if (!snapshot && storedBoardId !== DEFAULT_BOARD_ID) {
+        snapshot = await storageAdapter.loadBoardSnapshot(DEFAULT_BOARD_ID);
+      }
+
       if (!snapshot) {
         const boards = await storageAdapter.listBoards();
         if (boards.length > 0) {
@@ -721,21 +826,22 @@ export function hydrateWorkspaceStore(): Promise<void> {
         await storageAdapter.saveBoardSnapshot(snapshot);
       }
 
-      useWorkspaceStore.setState({
-        board: snapshot.board,
-        edges: snapshot.edges,
-        analysis: analyzeWorkflow(snapshot.board.notes, snapshot.edges),
-        isHydrated: true,
-      });
+      applyLoadedSnapshot(snapshot);
+      writeStoredActiveBoardId(snapshot.board.id);
+      await refreshBoardsList();
     } catch (error) {
       console.error('Failed to hydrate workspace from IndexedDB; falling back to seed:', error);
       const fallback = createSeedSnapshot();
-      useWorkspaceStore.setState({
-        board: fallback.board,
-        edges: fallback.edges,
-        analysis: analyzeWorkflow(fallback.board.notes, fallback.edges),
-        isHydrated: true,
-      });
+      applyLoadedSnapshot(fallback);
+      writeStoredActiveBoardId(fallback.board.id);
+      useBoardsStore.getState().setBoards([
+        {
+          id: fallback.board.id,
+          title: fallback.board.title,
+          noteCount: fallback.board.notes.filter((note) => !note.trashed).length,
+          updatedAt: fallback.board.updatedAt,
+        },
+      ]);
     } finally {
       temporalApi.clear();
       temporalApi.resume();
@@ -743,6 +849,164 @@ export function hydrateWorkspaceStore(): Promise<void> {
   })();
 
   return hydrationPromise;
+}
+
+/**
+ * Switches the active workspace board and resets temporal Undo/Redo history.
+ */
+export async function switchBoard(boardId: string): Promise<void> {
+  await flushPendingBoardSave();
+  const snapshot = await storageAdapter.loadBoardSnapshot(boardId);
+  if (!snapshot) {
+    throw new Error(`Board "${boardId}" was not found.`);
+  }
+
+  const temporalApi = useWorkspaceStore.temporal.getState();
+  temporalApi.pause();
+
+  try {
+    applyLoadedSnapshot(snapshot);
+    writeStoredActiveBoardId(snapshot.board.id);
+    await refreshBoardsList();
+  } finally {
+    temporalApi.clear();
+    temporalApi.resume();
+  }
+}
+
+/**
+ * Creates a new empty board, persists it immediately, and switches to it.
+ */
+export async function createNewBoard(
+  title: string,
+  description?: string,
+): Promise<Board> {
+  await flushPendingBoardSave();
+  const timestamp = nowIso();
+  const trimmedTitle = title.trim() || 'บอร์ดใหม่';
+  const newBoard: Board = {
+    id: createId('board'),
+    title: trimmedTitle,
+    description: description?.trim() ?? '',
+    notes: [],
+    groups: [],
+    activeView: 'keep',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+
+  const snapshot: BoardSnapshot = {
+    board: newBoard,
+    edges: [],
+    schemaVersion: 1,
+  };
+
+  await storageAdapter.saveBoardSnapshot(snapshot);
+
+  const temporalApi = useWorkspaceStore.temporal.getState();
+  temporalApi.pause();
+
+  try {
+    applyLoadedSnapshot(snapshot);
+    writeStoredActiveBoardId(newBoard.id);
+    await refreshBoardsList();
+  } finally {
+    temporalApi.clear();
+    temporalApi.resume();
+  }
+
+  return newBoard;
+}
+
+/**
+ * Renames the active board and updates both IndexedDB and the boards registry.
+ */
+export function renameCurrentBoard(title: string): void {
+  const trimmed = title.trim();
+  if (!trimmed) return;
+
+  const current = useWorkspaceStore.getState();
+  if (current.board.title === trimmed) return;
+
+  const timestamp = nowIso();
+  const nextBoard: Board = {
+    ...current.board,
+    title: trimmed,
+    updatedAt: timestamp,
+  };
+
+  cancelPendingBoardSave(nextBoard.id);
+  suppressNextPersist = true;
+  try {
+    useWorkspaceStore.setState({ board: nextBoard });
+  } finally {
+    suppressNextPersist = false;
+  }
+
+  const existingBoards = useBoardsStore.getState().boards;
+  if (existingBoards.some((item) => item.id === nextBoard.id)) {
+    useBoardsStore.getState().setBoards(
+      existingBoards.map((item) =>
+        item.id === nextBoard.id
+          ? { ...item, title: trimmed, updatedAt: timestamp }
+          : item,
+      ),
+    );
+  }
+
+  void storageAdapter
+    .saveBoardSnapshot({
+      board: nextBoard,
+      edges: current.edges,
+      schemaVersion: 1,
+    })
+    .then(() => refreshBoardsList())
+    .catch((error: unknown) => {
+      console.error('Failed to persist renamed board:', error);
+    });
+}
+
+/**
+ * Deletes a board by ID. If deleting the active board, switches to the next available
+ * board or creates a fresh default board so the workspace remains valid.
+ */
+export async function deleteBoardById(boardId: string): Promise<void> {
+  cancelPendingBoardSave(boardId);
+  const isDeletingActive = useWorkspaceStore.getState().board.id === boardId;
+
+  await storageAdapter.deleteBoard(boardId);
+
+  if (!isDeletingActive) {
+    await refreshBoardsList();
+    return;
+  }
+
+  const remaining = await storageAdapter.listBoards();
+  let nextSnapshot: BoardSnapshot | null = null;
+  if (remaining.length > 0) {
+    nextSnapshot = await storageAdapter.loadBoardSnapshot(remaining[0].id);
+  }
+
+  if (!nextSnapshot) {
+    nextSnapshot = {
+      board: createEmptyBoard(),
+      edges: [],
+      schemaVersion: 1,
+    };
+    await storageAdapter.saveBoardSnapshot(nextSnapshot);
+  }
+
+  const temporalApi = useWorkspaceStore.temporal.getState();
+  temporalApi.pause();
+
+  try {
+    applyLoadedSnapshot(nextSnapshot);
+    writeStoredActiveBoardId(nextSnapshot.board.id);
+    await refreshBoardsList();
+  } finally {
+    temporalApi.clear();
+    temporalApi.resume();
+  }
 }
 
 /**
@@ -771,19 +1035,15 @@ export async function exportCurrentBoardJson(): Promise<string> {
  * and resetting Zundo temporal undo/redo history cleanly.
  */
 export async function importBoardJson(rawJson: string): Promise<BoardSnapshot> {
+  await flushPendingBoardSave();
   const snapshot = await storageAdapter.importJson(rawJson);
   const temporalApi = useWorkspaceStore.temporal.getState();
   temporalApi.pause();
 
   try {
-    useWorkspaceStore.setState({
-      board: snapshot.board,
-      edges: snapshot.edges,
-      analysis: analyzeWorkflow(snapshot.board.notes, snapshot.edges),
-      selectedNoteId: null,
-      editingNoteId: null,
-      isHydrated: true,
-    });
+    applyLoadedSnapshot(snapshot);
+    writeStoredActiveBoardId(snapshot.board.id);
+    await refreshBoardsList();
   } finally {
     temporalApi.clear();
     temporalApi.resume();

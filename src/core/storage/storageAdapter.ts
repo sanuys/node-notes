@@ -22,6 +22,7 @@ export interface NoteStorageAdapter {
   listBoards(): Promise<BoardSummary[]>;
   loadBoardSnapshot(boardId: string): Promise<BoardSnapshot | null>;
   saveBoardSnapshot(snapshot: BoardSnapshot): Promise<void>;
+  deleteBoard(boardId: string): Promise<void>;
   exportJson(boardId: string): Promise<string>;
   importJson(rawJson: string): Promise<BoardSnapshot>;
 }

@@ -119,6 +119,13 @@ export class DexieNoteStorageAdapter implements NoteStorageAdapter {
     });
   }
 
+  async deleteBoard(boardId: string): Promise<void> {
+    await this.db.transaction('rw', this.db.boards, this.db.edges, async () => {
+      await this.db.edges.where('boardId').equals(boardId).delete();
+      await this.db.boards.delete(boardId);
+    });
+  }
+
   async exportJson(boardId: string): Promise<string> {
     const snapshot = await this.loadBoardSnapshot(boardId);
     if (!snapshot) {

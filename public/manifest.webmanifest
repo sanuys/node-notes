@@ -1,0 +1,17 @@
+{
+  "name": "Nodes-Notes",
+  "short_name": "Nodes-Notes",
+  "description": "Local-first Keep-style note-taking web app with node-link idea graphs and DAG workflow planning.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#141517",
+  "background_color": "#141517",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -18,6 +18,8 @@ import {
 import { announceLive, withViewTransition } from './lib/webPlatform.ts';
 import { useKeyboardShortcuts } from './lib/useKeyboardShortcuts.ts';
 import { BackupPopover } from './features/data-transfer/index.ts';
+import { BoardSwitcherPopover } from './features/boards/index.ts';
+import { IdeaLinkerPopover } from './features/idea-linker/index.ts';
 import { KeepGridView } from './features/keep-grid/index.ts';
 import { NodeCanvasView } from './features/node-canvas/index.ts';
 import { NoteEditorDialog } from './features/note-editor/index.ts';
@@ -128,9 +130,7 @@ export function App() {
           </span>
           <div className="brand-copy">
             <span className="brand-name">Nodes-Notes</span>
-            <span className="board-subtitle" title={board.title}>
-              {isHydrated ? board.title : 'กำลังโหลดเวิร์กสเปซ…'}
-            </span>
+            <BoardSwitcherPopover />
           </div>
         </div>
 
@@ -204,6 +204,7 @@ export function App() {
             })}
           </nav>
 
+          <IdeaLinkerPopover />
           <BackupPopover />
 
           <button
