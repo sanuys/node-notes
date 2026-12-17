@@ -35,6 +35,10 @@ function makeEdge(
   return { id, sourceId, targetId, relation };
 }
 
+function nullProto<T extends Record<string, unknown>>(entries: T): T {
+  return Object.assign(Object.create(null), entries) as T;
+}
+
 describe('analyzeWorkflow', () => {
   it('computes stages, start-here, and critical path for a linear chain (A -> B -> C)', () => {
     const notes = [makeNote('A'), makeNote('B'), makeNote('C')];
@@ -53,11 +57,14 @@ describe('analyzeWorkflow', () => {
       { stageIndex: 2, noteIds: ['C'] },
     ]);
     assert.deepEqual(result.criticalPathIds, ['A', 'B', 'C']);
-    assert.deepEqual(result.blockedByMap, {
-      A: [],
-      B: ['A'],
-      C: ['B'],
-    });
+    assert.deepEqual(
+      result.blockedByMap,
+      nullProto({
+        A: [],
+        B: ['A'],
+        C: ['B'],
+      }),
+    );
     assert.deepEqual(result.cycleNodeIds, []);
     assert.deepEqual(result.isolatedIdeaIds, []);
   });
@@ -103,10 +110,13 @@ describe('analyzeWorkflow', () => {
 
     assert.equal(result.recommendedFirstId, 'B');
     assert.deepEqual(result.startHereIds, ['B']);
-    assert.deepEqual(result.blockedByMap, {
-      B: [],
-      C: ['B'],
-    });
+    assert.deepEqual(
+      result.blockedByMap,
+      nullProto({
+        B: [],
+        C: ['B'],
+      }),
+    );
     assert.deepEqual(result.stages, [
       { stageIndex: 0, noteIds: ['B'] },
       { stageIndex: 1, noteIds: ['C'] },
@@ -146,7 +156,18 @@ describe('analyzeWorkflow', () => {
     const result = analyzeWorkflow(notes, edges);
 
     assert.deepEqual(result.startHereIds, ['A', 'B']);
-    assert.deepEqual(result.blockedByMap, { A: [], B: [] });
+    assert.deepEqual(result.blockedByMap, nullProto({ A: [], B: [] }));
     assert.deepEqual(result.isolatedIdeaIds, []);
+  });
+
+  it('uses null-prototype blockedByMap to resist Object.prototype key collisions', () => {
+    const notes = [makeNote('constructor'), makeNote('target-node')];
+    const edges = [makeEdge('e1', 'constructor', 'target-node', 'depends_on')];
+
+    const result = analyzeWorkflow(notes, edges);
+
+    assert.equal(Object.getPrototypeOf(result.blockedByMap), null);
+    assert.deepEqual(result.blockedByMap['constructor'], []);
+    assert.deepEqual(result.blockedByMap['target-node'], ['constructor']);
   });
 });

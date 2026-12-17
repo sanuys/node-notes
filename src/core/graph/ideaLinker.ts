@@ -12,6 +12,7 @@ export interface IdeaLinkSuggestion {
 
 const MIN_SUGGESTION_SCORE = 0.2;
 const SAME_GROUP_BONUS = 0.14;
+export const MAX_SUGGESTION_CANDIDATE_NOTES = 250;
 
 const STOP_WORDS = new Set<string>([
   // English stop words
@@ -317,6 +318,23 @@ function inferRelationAndDirection(
   };
 }
 
+function insertTopSuggestion(
+  top: IdeaLinkSuggestion[],
+  candidate: IdeaLinkSuggestion,
+  limit: number,
+): void {
+  top.push(candidate);
+  top.sort((a, b) => {
+    if (b.score !== a.score) {
+      return b.score - a.score;
+    }
+    return a.id.localeCompare(b.id);
+  });
+  if (top.length > limit) {
+    top.pop();
+  }
+}
+
 /**
  * Discovers unlinked active note pairs with overlapping Thai/English topics,
  * shared labels, or shared cluster groups, and infers the best relation.
@@ -328,8 +346,19 @@ export function suggestIdeaLinks(
 ): IdeaLinkSuggestion[] {
   if (limit <= 0) return [];
 
-  const activeNotes = notes.filter((note) => !note.archived && !note.trashed);
-  if (activeNotes.length < 2) return [];
+  const filteredActive = notes.filter((note) => !note.archived && !note.trashed);
+  if (filteredActive.length < 2) return [];
+
+  const activeNotes =
+    filteredActive.length > MAX_SUGGESTION_CANDIDATE_NOTES
+      ? [...filteredActive]
+          .sort((a, b) => {
+            const timeCmp = b.updatedAt.localeCompare(a.updatedAt);
+            if (timeCmp !== 0) return timeCmp;
+            return a.id.localeCompare(b.id);
+          })
+          .slice(0, MAX_SUGGESTION_CANDIDATE_NOTES)
+      : filteredActive;
 
   const connectedPairs = new Set<string>();
   for (const edge of edges) {
@@ -461,23 +490,20 @@ export function suggestIdeaLinks(
         hasStrongTopicOverlap,
       );
 
-      suggestions.push({
-        id: `suggest:${sourceId}->${targetId}`,
-        sourceId,
-        targetId,
-        relation,
-        score: totalScore,
-        reasons,
-      });
+      insertTopSuggestion(
+        suggestions,
+        {
+          id: `suggest:${sourceId}->${targetId}`,
+          sourceId,
+          targetId,
+          relation,
+          score: totalScore,
+          reasons,
+        },
+        limit,
+      );
     }
   }
 
-  suggestions.sort((a, b) => {
-    if (b.score !== a.score) {
-      return b.score - a.score;
-    }
-    return a.id.localeCompare(b.id);
-  });
-
-  return suggestions.slice(0, limit);
+  return suggestions;
 }

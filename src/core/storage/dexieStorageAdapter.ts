@@ -6,6 +6,7 @@ import type {
   BoardSummary,
   NoteStorageAdapter,
 } from './storageAdapter.ts';
+import { parseAndValidateSnapshotJson } from './snapshotValidator.ts';
 
 interface StoredEdgeRecord extends NoteEdge {
   storageKey: string;
@@ -25,10 +26,6 @@ class NodesNotesDatabase extends Dexie {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 function toNoteEdge(record: StoredEdgeRecord): NoteEdge {
   const edge: NoteEdge = {
     id: record.id,
@@ -42,26 +39,11 @@ function toNoteEdge(record: StoredEdgeRecord): NoteEdge {
   return edge;
 }
 
-function validateImportedSnapshot(raw: unknown): BoardSnapshot {
-  if (!isRecord(raw) || raw.schemaVersion !== 1) {
-    throw new Error('Invalid snapshot: expected schemaVersion 1.');
+function generateImportedBoardId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `imported-${crypto.randomUUID().slice(0, 8)}`;
   }
-  if (!isRecord(raw.board)) {
-    throw new Error('Invalid snapshot: missing board object.');
-  }
-  const { board, edges } = raw;
-  if (
-    typeof board.id !== 'string' ||
-    typeof board.title !== 'string' ||
-    !Array.isArray(board.notes) ||
-    !Array.isArray(board.groups)
-  ) {
-    throw new Error('Invalid snapshot: malformed board fields.');
-  }
-  if (!Array.isArray(edges)) {
-    throw new Error('Invalid snapshot: edges must be an array.');
-  }
-  return raw as unknown as BoardSnapshot;
+  return `imported-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 /**
@@ -135,14 +117,26 @@ export class DexieNoteStorageAdapter implements NoteStorageAdapter {
   }
 
   async importJson(rawJson: string): Promise<BoardSnapshot> {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(rawJson);
-    } catch {
-      throw new Error('Invalid JSON format.');
+    const validated = parseAndValidateSnapshotJson(rawJson);
+
+    let targetBoardId = validated.board.id;
+    const existing = await this.db.boards.get(targetBoardId);
+    if (existing) {
+      let candidateId = generateImportedBoardId();
+      while (await this.db.boards.get(candidateId)) {
+        candidateId = generateImportedBoardId();
+      }
+      targetBoardId = candidateId;
     }
 
-    const snapshot = validateImportedSnapshot(parsed);
+    const snapshot: BoardSnapshot = {
+      ...validated,
+      board: {
+        ...validated.board,
+        id: targetBoardId,
+      },
+    };
+
     await this.saveBoardSnapshot(snapshot);
     return snapshot;
   }

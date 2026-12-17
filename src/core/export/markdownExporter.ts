@@ -1,6 +1,12 @@
 import type { NoteNode } from '../../types/note.ts';
 import type { WorkflowAnalysis } from '../../types/graph.ts';
 
+const CONTROL_AND_NEWLINE_PATTERN = /[\r\n\x00-\x1F\x7F]+/g;
+
+function sanitizeMarkdownInline(value: string): string {
+  return value.replace(CONTROL_AND_NEWLINE_PATTERN, ' ').trim();
+}
+
 /**
  * Converts a WorkflowAnalysis result into a clean, actionable TODO.md plan.
  */
@@ -11,8 +17,12 @@ export function exportWorkflowToMarkdown(
 ): string {
   const noteMap = new Map<string, NoteNode>(notes.map((n) => [n.id, n]));
   const lines: string[] = [];
+  const safeBoardTitle = sanitizeMarkdownInline(boardTitle) || 'Workspace';
 
-  lines.push(`# 🧭 Workflow Plan: ${boardTitle}`);
+  const safeNoteLabel = (note: NoteNode): string =>
+    sanitizeMarkdownInline(note.title) || note.id;
+
+  lines.push(`# 🧭 Workflow Plan: ${safeBoardTitle}`);
   lines.push('');
 
   if (analysis.recommendedFirstId) {
@@ -20,7 +30,7 @@ export function exportWorkflowToMarkdown(
     const firstMeta = analysis.startCandidates[0];
     if (first && firstMeta) {
       lines.push(
-        `> **Recommended #1 Start Here:** **${first.title || first.id}** (ปลดล็อกงานต่อได้ ${firstMeta.unlocksCount} รายการ)`,
+        `> **Recommended #1 Start Here:** **${safeNoteLabel(first)}** (ปลดล็อกงานต่อได้ ${firstMeta.unlocksCount} รายการ)`,
       );
       lines.push('');
     }
@@ -35,7 +45,7 @@ export function exportWorkflowToMarkdown(
       if (!note) continue;
       const pinTag = candidate.isPinned ? ' 📌' : '';
       lines.push(
-        `- [ ] **${note.title || note.id}**${pinTag} — ปลดล็อก ${candidate.unlocksCount} งานถัดไป`,
+        `- [ ] **${safeNoteLabel(note)}**${pinTag} — ปลดล็อก ${candidate.unlocksCount} งานถัดไป`,
       );
     }
   }
@@ -53,9 +63,14 @@ export function exportWorkflowToMarkdown(
         const blockers = analysis.blockedByMap[noteId] ?? [];
         const blockerText =
           blockers.length > 0
-            ? ` *(รอ: ${blockers.map((b) => noteMap.get(b)?.title || b).join(', ')})*`
+            ? ` *(รอ: ${blockers
+                .map((b) => {
+                  const blockerNote = noteMap.get(b);
+                  return blockerNote ? safeNoteLabel(blockerNote) : b;
+                })
+                .join(', ')})*`
             : '';
-        lines.push(`- [ ] ${note.title || note.id}${blockerText}`);
+        lines.push(`- [ ] ${safeNoteLabel(note)}${blockerText}`);
       }
       lines.push('');
     }
@@ -63,7 +78,10 @@ export function exportWorkflowToMarkdown(
 
   if (analysis.criticalPathIds.length > 0) {
     const pathNames = analysis.criticalPathIds
-      .map((id) => noteMap.get(id)?.title || id)
+      .map((id) => {
+        const note = noteMap.get(id);
+        return note ? safeNoteLabel(note) : id;
+      })
       .join(' → ');
     lines.push('## 🔥 Critical Path');
     lines.push(`- ${pathNames}`);
@@ -72,7 +90,10 @@ export function exportWorkflowToMarkdown(
 
   if (analysis.cycleNodeIds.length > 0) {
     const cycleNames = analysis.cycleNodeIds
-      .map((id) => noteMap.get(id)?.title || id)
+      .map((id) => {
+        const note = noteMap.get(id);
+        return note ? safeNoteLabel(note) : id;
+      })
       .join(', ');
     lines.push('## ⚠️ Circular Dependency Warnings');
     lines.push(`- โน้ตที่ติดเงื่อนไขวนซ้ำ: ${cycleNames}`);
@@ -84,7 +105,7 @@ export function exportWorkflowToMarkdown(
     for (const id of analysis.isolatedIdeaIds) {
       const note = noteMap.get(id);
       if (!note) continue;
-      lines.push(`- ${note.title || note.id}`);
+      lines.push(`- ${safeNoteLabel(note)}`);
     }
     lines.push('');
   }

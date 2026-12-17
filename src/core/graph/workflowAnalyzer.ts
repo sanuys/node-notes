@@ -160,7 +160,7 @@ export function analyzeWorkflow(
     downstreamMap.get(edge.sourceId)!.add(edge.targetId);
   }
 
-  const blockedByMap: Record<string, string[]> = {};
+  const blockedByMap = Object.create(null) as Record<string, string[]>;
   const inDegree = new Map<string, number>();
 
   for (const note of incompleteNotes) {

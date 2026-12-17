@@ -5,6 +5,7 @@ import {
   importBoardJson,
   useWorkspaceStore,
 } from '../../store/useWorkspaceStore.ts';
+import { MAX_IMPORT_BYTES } from '../../core/storage/snapshotValidator.ts';
 import { announceLive } from '../../lib/webPlatform.ts';
 import './backup-popover.css';
 
@@ -90,6 +91,9 @@ export function BackupPopover({ className }: BackupPopoverProps) {
     setFeedback(null);
 
     try {
+      if (file.size > MAX_IMPORT_BYTES) {
+        throw new Error('ไฟล์สำรองมีขนาดใหญ่เกิน 5 MB');
+      }
       const rawText = await file.text();
       const snapshot = await importBoardJson(rawText);
       const message = `นำเข้าบอร์ด "${snapshot.board.title}" (${snapshot.board.notes.length} โน้ต) สำเร็จ`;

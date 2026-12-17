@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response && response.ok && response.type === 'basic') {
             const copy = response.clone();
             void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
@@ -83,7 +83,18 @@ self.addEventListener('fetch', (event) => {
           return cached;
         }
         return fetch(request).then((response) => {
-          if (response && response.ok) {
+          const contentType = (
+            response.headers.get('content-type') || ''
+          ).toLowerCase();
+          const isHtmlAssetMismatch =
+            url.pathname.startsWith('/assets/') &&
+            contentType.includes('text/html');
+          if (
+            response &&
+            response.ok &&
+            response.type === 'basic' &&
+            !isHtmlAssetMismatch
+          ) {
             const copy = response.clone();
             void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }

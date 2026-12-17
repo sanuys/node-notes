@@ -834,14 +834,26 @@ export function hydrateWorkspaceStore(): Promise<void> {
       const fallback = createSeedSnapshot();
       applyLoadedSnapshot(fallback);
       writeStoredActiveBoardId(fallback.board.id);
-      useBoardsStore.getState().setBoards([
-        {
-          id: fallback.board.id,
-          title: fallback.board.title,
-          noteCount: fallback.board.notes.filter((note) => !note.trashed).length,
-          updatedAt: fallback.board.updatedAt,
-        },
-      ]);
+
+      let restoredBoards: BoardSummary[] = [];
+      try {
+        restoredBoards = await storageAdapter.listBoards();
+      } catch {
+        restoredBoards = [];
+      }
+
+      if (restoredBoards.length > 0) {
+        useBoardsStore.getState().setBoards(restoredBoards);
+      } else {
+        useBoardsStore.getState().setBoards([
+          {
+            id: fallback.board.id,
+            title: fallback.board.title,
+            noteCount: fallback.board.notes.filter((note) => !note.trashed).length,
+            updatedAt: fallback.board.updatedAt,
+          },
+        ]);
+      }
     } finally {
       temporalApi.clear();
       temporalApi.resume();

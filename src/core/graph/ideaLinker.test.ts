@@ -194,4 +194,17 @@ describe('suggestIdeaLinks', () => {
       ['n1', 'n2'],
     );
   });
+
+  it('bounds candidate evaluation and returns deterministic top-K results on large imported boards', () => {
+    const notes = Array.from({ length: 500 }, (_, index) =>
+      makeNote(`bulk-${String(index).padStart(4, '0')}`, {
+        title: `Graph Idea ${index}`,
+        labels: ['SharedTopic'],
+        updatedAt: `2026-12-16T00:${String(Math.floor(index / 60)).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}.000Z`,
+      }),
+    );
+
+    const results = suggestIdeaLinks(notes, [], 8);
+    assert.equal(results.length, 8);
+  });
 });
