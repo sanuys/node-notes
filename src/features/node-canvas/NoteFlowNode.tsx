@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Check, CheckSquare, Pencil, RotateCcw } from 'lucide-react';
 import type { NoteNode } from '../../types/note.ts';
@@ -30,7 +31,10 @@ export interface NoteFlowNodeData extends Record<string, unknown> {
 
 export type NoteFlowNodeType = Node<NoteFlowNodeData, 'note'>;
 
-export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
+export const NoteFlowNode = memo(function NoteFlowNode({
+  data,
+  selected,
+}: NodeProps<NoteFlowNodeType>) {
   const setEditingNoteId = useWorkspaceStore((state) => state.setEditingNoteId);
   const setSelectedNoteId = useWorkspaceStore((state) => state.setSelectedNoteId);
   const updateNote = useWorkspaceStore((state) => state.updateNote);
@@ -76,12 +80,7 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
     .filter(Boolean)
     .join(' ');
 
-  const hasConnectionMeta =
-    incomingCount > 0 ||
-    outgoingCount > 0 ||
-    connectionRole === 'source-of-selected' ||
-    connectionRole === 'target-of-selected' ||
-    connectionRole === 'connecting-origin';
+  const hasConnectionMeta = incomingCount > 0 || outgoingCount > 0;
 
   const handleOpenEditor = () => {
     setSelectedNoteId(note.id);
@@ -116,6 +115,22 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
         title="จุดรับเส้นเชื่อมเข้า (IN — ปลายทาง)"
         aria-label={`จุดรับเส้นเชื่อมเข้า (IN — ปลายทาง) ของ ${displayTitle}`}
       />
+
+      {connectionRole === 'source-of-selected' && (
+        <span className="canvas-badge canvas-badge-role-source canvas-node-role-float">
+          📤 ต้นทางที่ส่งมา
+        </span>
+      )}
+      {connectionRole === 'target-of-selected' && (
+        <span className="canvas-badge canvas-badge-role-target canvas-node-role-float">
+          📥 ปลายทางที่รับต่อ
+        </span>
+      )}
+      {connectionRole === 'connecting-origin' && (
+        <span className="canvas-badge canvas-badge-role-origin canvas-node-role-float">
+          🔗 กำลังลากออก
+        </span>
+      )}
 
       <header className="canvas-node-header">
         <h2 className="canvas-node-title">{displayTitle}</h2>
@@ -209,21 +224,6 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
 
       {hasConnectionMeta && (
         <footer className="canvas-node-links">
-          {connectionRole === 'source-of-selected' && (
-            <span className="canvas-badge canvas-badge-role-source">
-              📤 ต้นทางที่ส่งมา
-            </span>
-          )}
-          {connectionRole === 'target-of-selected' && (
-            <span className="canvas-badge canvas-badge-role-target">
-              📥 ปลายทางที่รับต่อ
-            </span>
-          )}
-          {connectionRole === 'connecting-origin' && (
-            <span className="canvas-badge canvas-badge-role-origin">
-              🔗 กำลังลากออก
-            </span>
-          )}
           <div className="canvas-node-link-counts">
             {incomingCount > 0 && (
               <span
@@ -254,4 +254,4 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
       />
     </article>
   );
-}
+});

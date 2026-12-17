@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Background,
   ConnectionLineType,
@@ -62,6 +62,9 @@ const nodeTypes: NodeTypes = {
 const edgeTypes: EdgeTypes = {
   typed: TypedRelationEdge,
 };
+
+const CONNECTION_LINE_STYLE = { strokeWidth: 3, stroke: '#5b8cff' } as const;
+const FIT_VIEW_OPTIONS = { padding: 0.16 } as const;
 
 const NUDGE_STEP = 40;
 
@@ -307,7 +310,33 @@ function NodeCanvasInner() {
     useNodesState<CanvasFlowNodeType>(mappedNodes);
 
   useEffect(() => {
-    setNodes(mappedNodes);
+    setNodes((prevNodes) => {
+      const prevById = new Map(prevNodes.map((n) => [n.id, n]));
+      return mappedNodes.map((nextNode) => {
+        const prev = prevById.get(nextNode.id);
+        if (!prev || prev.type !== nextNode.type) {
+          return nextNode;
+        }
+        if (nextNode.type === 'groupFrame' && prev.type === 'groupFrame') {
+          return {
+            ...prev,
+            ...nextNode,
+            position:
+              prev.dragging || prev.resizing ? prev.position : nextNode.position,
+            style: prev.resizing ? prev.style : nextNode.style,
+            width: prev.resizing ? prev.width : undefined,
+            height: prev.resizing ? prev.height : undefined,
+            measured: prev.measured,
+          };
+        }
+        return {
+          ...prev,
+          ...nextNode,
+          position: prev.dragging ? prev.position : nextNode.position,
+          measured: prev.measured,
+        } as CanvasFlowNodeType;
+      });
+    });
   }, [mappedNodes, setNodes]);
 
   const flowEdges: TypedRelationEdgeType[] = useMemo(() => {
@@ -536,6 +565,43 @@ function NodeCanvasInner() {
   ) => {
     setSelectedEdgeId(edge.id);
   };
+
+  const handleNodeMouseEnter: NodeMouseHandler<CanvasFlowNodeType> = useCallback(
+    (_event, node) => {
+      if (connectingFromNodeId !== null || node.type !== 'note') return;
+      setHoveredNodeId((prev) => (prev === node.id ? prev : node.id));
+    },
+    [connectingFromNodeId],
+  );
+
+  const handleNodeMouseLeave: NodeMouseHandler<CanvasFlowNodeType> = useCallback(
+    (_event, node) => {
+      if (node.type !== 'note') return;
+      setHoveredNodeId((prev) => (prev === node.id ? null : prev));
+    },
+    [],
+  );
+
+  const handlePaneClick = useCallback(() => {
+    setSelectedNoteId(null);
+    setSelectedGroupId(null);
+    setSelectedEdgeId(null);
+    setHoveredNodeId(null);
+  }, [setSelectedNoteId]);
+
+  const miniMapNodeColor = useCallback(
+    (node: CanvasFlowNodeType) => {
+      if (node.type === 'groupFrame') {
+        return 'rgb(128 128 128 / 0.22)';
+      }
+      if (node.data?.isCycleNode) return '#dc2626';
+      if (highlightInsights && node.data?.isCriticalPath) {
+        return '#eab308';
+      }
+      return 'var(--color-accent)';
+    },
+    [highlightInsights],
+  );
 
   const handleConnectStart: OnConnectStart = (_event, params) => {
     if (!params.nodeId) return;
@@ -972,54 +1038,25 @@ function NodeCanvasInner() {
           onNodesChange={onNodesChange}
           onNodeDragStop={handleNodeDragStop}
           onNodeClick={handleNodeClick}
-          onNodeMouseEnter={(_event, node) => {
-            if (node.type === 'note') {
-              setHoveredNodeId(node.id);
-            }
-          }}
-          onNodeMouseLeave={(_event, node) => {
-            if (node.type === 'note') {
-              setHoveredNodeId((prev) => (prev === node.id ? null : prev));
-            }
-          }}
+          onNodeMouseEnter={handleNodeMouseEnter}
+          onNodeMouseLeave={handleNodeMouseLeave}
           onEdgeClick={handleEdgeClick}
-          onPaneClick={() => {
-            setSelectedNoteId(null);
-            setSelectedGroupId(null);
-            setSelectedEdgeId(null);
-          }}
+          onPaneClick={handlePaneClick}
           connectionLineType={ConnectionLineType.SmoothStep}
-          connectionLineStyle={{ strokeWidth: 3, stroke: '#5b8cff' }}
+          connectionLineStyle={CONNECTION_LINE_STYLE}
           onConnectStart={handleConnectStart}
           onConnectEnd={handleConnectEnd}
           onConnect={handleConnect}
           colorMode="system"
           fitView
-          fitViewOptions={{ padding: 0.16 }}
+          fitViewOptions={FIT_VIEW_OPTIONS}
           minZoom={0.25}
           maxZoom={1.75}
           deleteKeyCode={null}
         >
           <Background gap={20} size={1.2} />
           <Controls showInteractive={false} />
-          <MiniMap
-            pannable
-            zoomable
-            nodeColor={(node) => {
-              const typedNode = node as CanvasFlowNodeType;
-              if (typedNode.type === 'groupFrame') {
-                return 'rgb(128 128 128 / 0.22)';
-              }
-              if (typedNode.data?.isCycleNode) return '#dc2626';
-              if (
-                highlightInsights &&
-                typedNode.data?.isCriticalPath
-              ) {
-                return '#eab308';
-              }
-              return 'var(--color-accent)';
-            }}
-          />
+          <MiniMap pannable zoomable nodeColor={miniMapNodeColor} />
         </ReactFlow>
       </div>
     </section>

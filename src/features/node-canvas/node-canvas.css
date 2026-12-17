@@ -346,6 +346,7 @@
 
   /* Custom Note Node */
   .canvas-node {
+    position: relative;
     inline-size: 17rem;
     display: grid;
     gap: var(--space-2);
@@ -429,6 +430,16 @@
   .canvas-node.is-role-origin {
     border-color: #d97706;
     box-shadow: 0 0 0 2.5px rgb(217 119 6 / 0.6), var(--shadow-md);
+  }
+
+  .canvas-node-role-float {
+    position: absolute;
+    inset-block-start: -0.72rem;
+    inset-inline-start: 0.75rem;
+    z-index: 3;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: var(--shadow-xs);
   }
 
   .canvas-node.is-connect-candidate {
@@ -835,6 +846,12 @@
   }
 
   .canvas-edge-route-pill {
+    position: absolute;
+    inset-block-end: calc(100% + 0.3rem);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -981,7 +998,7 @@
   inline-size: 0.875rem;
   block-size: 0.875rem;
   border-radius: 999px;
-  transition: transform 160ms var(--ease-out),
+  transition: scale 160ms var(--ease-out),
     box-shadow 160ms var(--ease-out);
 }
 
@@ -998,11 +1015,11 @@
 }
 
 .react-flow__handle.canvas-handle:hover {
-  transform: scale(1.25);
+  scale: 1.25;
 }
 
 .react-flow__handle.canvas-handle.canvas-handle-target.is-connect-candidate {
-  transform: scale(1.28);
+  scale: 1.28;
   border-color: #0ea5e9;
   animation: canvasHandlePulse 1.2s ease-in-out infinite;
 }

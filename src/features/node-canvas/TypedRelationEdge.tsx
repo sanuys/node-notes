@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -43,7 +43,7 @@ function getNextRelation(current: EdgeRelation): EdgeRelation {
   return RELATION_CYCLE_ORDER[(index + 1) % RELATION_CYCLE_ORDER.length];
 }
 
-export function TypedRelationEdge({
+export const TypedRelationEdge = memo(function TypedRelationEdge({
   id,
   sourceX,
   sourceY,
@@ -222,4 +222,4 @@ export function TypedRelationEdge({
       </EdgeLabelRenderer>
     </>
   );
-}
+});

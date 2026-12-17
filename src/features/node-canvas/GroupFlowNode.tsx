@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { NodeResizer, type Node, type NodeProps } from '@xyflow/react';
 import { Maximize2, Palette, Trash2 } from 'lucide-react';
 import type { NoteGroup, NoteNode } from '../../types/note.ts';
@@ -14,7 +14,7 @@ export interface GroupFlowNodeData extends Record<string, unknown> {
 
 export type GroupFlowNodeType = Node<GroupFlowNodeData, 'groupFrame'>;
 
-export function GroupFlowNode({
+export const GroupFlowNode = memo(function GroupFlowNode({
   data,
   selected,
 }: NodeProps<GroupFlowNodeType>) {
@@ -159,4 +159,4 @@ export function GroupFlowNode({
       </section>
     </>
   );
-}
+});
