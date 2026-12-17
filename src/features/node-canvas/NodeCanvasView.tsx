@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Background,
+  ConnectionLineType,
   Controls,
   MarkerType,
   MiniMap,
@@ -9,9 +10,11 @@ import {
   useNodesState,
   useReactFlow,
   type Connection,
+  type EdgeMouseHandler,
   type EdgeTypes,
   type NodeMouseHandler,
   type NodeTypes,
+  type OnConnectStart,
   type OnNodeDrag,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -27,7 +30,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { EdgeRelation } from '../../types/graph.ts';
+import type { EdgeRelation, NoteEdge } from '../../types/graph.ts';
 import type { NoteNode, NotePosition } from '../../types/note.ts';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore.ts';
 import { announceLive } from '../../lib/webPlatform.ts';
@@ -38,7 +41,11 @@ import {
   type CanvasLayoutDirection,
 } from './layoutCanvas.ts';
 import { GroupFlowNode, type GroupFlowNodeType } from './GroupFlowNode.tsx';
-import { NoteFlowNode, type NoteFlowNodeType } from './NoteFlowNode.tsx';
+import {
+  NoteFlowNode,
+  type NodeConnectionRole,
+  type NoteFlowNodeType,
+} from './NoteFlowNode.tsx';
 import {
   TypedRelationEdge,
   type TypedRelationEdgeType,
@@ -87,12 +94,17 @@ function NodeCanvasInner() {
   const createGroup = useWorkspaceStore((state) => state.createGroup);
   const updateGroup = useWorkspaceStore((state) => state.updateGroup);
 
-  const { fitView } = useReactFlow();
+  const { fitView, getZoom, setCenter } = useReactFlow();
 
   const [activeRelation, setActiveRelation] =
     useState<EdgeRelation>('depends_on');
   const [highlightInsights, setHighlightInsights] = useState<boolean>(true);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
+  const [connectingFromNodeId, setConnectingFromNodeId] = useState<
+    string | null
+  >(null);
 
   const activeNotes = useMemo(
     () => notes.filter((note) => !note.archived && !note.trashed),
@@ -160,6 +172,54 @@ function NodeCanvasInner() {
     return map;
   }, [activeNotes]);
 
+  const visibleEdges = useMemo(() => {
+    const list: NoteEdge[] = [];
+    for (const edge of storeEdges) {
+      if (
+        activeNoteMap.has(edge.sourceId) &&
+        activeNoteMap.has(edge.targetId)
+      ) {
+        list.push(edge);
+      }
+    }
+    return list;
+  }, [storeEdges, activeNoteMap]);
+
+  const activeFocusNodeId = hoveredNodeId ?? selectedNoteId;
+
+  const {
+    incomingCountByNoteId,
+    outgoingCountByNoteId,
+    incomingToFocusSet,
+    outgoingFromFocusSet,
+  } = useMemo(() => {
+    const inCounts = new Map<string, number>();
+    const outCounts = new Map<string, number>();
+    const inToFocus = new Set<string>();
+    const outFromFocus = new Set<string>();
+
+    for (const edge of visibleEdges) {
+      outCounts.set(edge.sourceId, (outCounts.get(edge.sourceId) ?? 0) + 1);
+      inCounts.set(edge.targetId, (inCounts.get(edge.targetId) ?? 0) + 1);
+
+      if (activeFocusNodeId) {
+        if (edge.targetId === activeFocusNodeId) {
+          inToFocus.add(edge.sourceId);
+        }
+        if (edge.sourceId === activeFocusNodeId) {
+          outFromFocus.add(edge.targetId);
+        }
+      }
+    }
+
+    return {
+      incomingCountByNoteId: inCounts,
+      outgoingCountByNoteId: outCounts,
+      incomingToFocusSet: inToFocus,
+      outgoingFromFocusSet: outFromFocus,
+    };
+  }, [visibleEdges, activeFocusNodeId]);
+
   const mappedNodes: CanvasFlowNodeType[] = useMemo(() => {
     const groupNodes: GroupFlowNodeType[] = groups.map((group) => ({
       id: group.id,
@@ -177,24 +237,49 @@ function NodeCanvasInner() {
       },
     }));
 
-    const noteNodes: NoteFlowNodeType[] = activeNotes.map((note) => ({
-      id: note.id,
-      type: 'note',
-      position: note.position,
-      selected: note.id === selectedNoteId,
-      data: {
-        note,
-        stageIndex: stageByNoteId.get(note.id) ?? null,
-        isStartHere: startHereSet.has(note.id),
-        isRecommendedFirst: analysis.recommendedFirstId === note.id,
-        isCriticalPath: criticalPathSet.has(note.id),
-        isCycleNode: cycleNodeSet.has(note.id),
-        highlightInsights,
-        isDimmed:
-          normalizedQuery.length > 0 &&
-          !matchesSearchQuery(note, normalizedQuery),
-      },
-    }));
+    const noteNodes: NoteFlowNodeType[] = activeNotes.map((note) => {
+      let connectionRole: NodeConnectionRole = 'neutral';
+      if (connectingFromNodeId !== null) {
+        connectionRole =
+          note.id === connectingFromNodeId ? 'connecting-origin' : 'neutral';
+      } else if (activeFocusNodeId !== null) {
+        if (note.id === activeFocusNodeId) {
+          connectionRole = 'selected';
+        } else if (incomingToFocusSet.has(note.id)) {
+          connectionRole = 'source-of-selected';
+        } else if (outgoingFromFocusSet.has(note.id)) {
+          connectionRole = 'target-of-selected';
+        } else {
+          connectionRole = 'dimmed';
+        }
+      }
+
+      const isConnectTargetCandidate =
+        connectingFromNodeId !== null && note.id !== connectingFromNodeId;
+
+      return {
+        id: note.id,
+        type: 'note',
+        position: note.position,
+        selected: note.id === selectedNoteId,
+        data: {
+          note,
+          stageIndex: stageByNoteId.get(note.id) ?? null,
+          isStartHere: startHereSet.has(note.id),
+          isRecommendedFirst: analysis.recommendedFirstId === note.id,
+          isCriticalPath: criticalPathSet.has(note.id),
+          isCycleNode: cycleNodeSet.has(note.id),
+          highlightInsights,
+          isDimmed:
+            normalizedQuery.length > 0 &&
+            !matchesSearchQuery(note, normalizedQuery),
+          incomingCount: incomingCountByNoteId.get(note.id) ?? 0,
+          outgoingCount: outgoingCountByNoteId.get(note.id) ?? 0,
+          connectionRole,
+          isConnectTargetCandidate,
+        },
+      };
+    });
 
     return [...groupNodes, ...noteNodes];
   }, [
@@ -210,6 +295,12 @@ function NodeCanvasInner() {
     cycleNodeSet,
     highlightInsights,
     normalizedQuery,
+    connectingFromNodeId,
+    activeFocusNodeId,
+    incomingToFocusSet,
+    outgoingFromFocusSet,
+    incomingCountByNoteId,
+    outgoingCountByNoteId,
   ]);
 
   const [nodes, setNodes, onNodesChange] =
@@ -222,7 +313,7 @@ function NodeCanvasInner() {
   const flowEdges: TypedRelationEdgeType[] = useMemo(() => {
     const list: TypedRelationEdgeType[] = [];
 
-    for (const edge of storeEdges) {
+    for (const edge of visibleEdges) {
       const sourceNote = activeNoteMap.get(edge.sourceId);
       const targetNote = activeNoteMap.get(edge.targetId);
       if (!sourceNote || !targetNote) continue;
@@ -232,6 +323,17 @@ function NodeCanvasInner() {
       const isCriticalEdge =
         edge.relation === 'depends_on' &&
         criticalEdgePairs.has(`${edge.sourceId}->${edge.targetId}`);
+      const isSelectedEdge = edge.id === selectedEdgeId;
+
+      const touchesFocus =
+        activeFocusNodeId !== null &&
+        (edge.sourceId === activeFocusNodeId ||
+          edge.targetId === activeFocusNodeId);
+
+      const isHighlighted = touchesFocus || isSelectedEdge;
+      const isDimmed =
+        (activeFocusNodeId !== null || selectedEdgeId !== null) &&
+        !isHighlighted;
 
       const markerColor =
         edge.relation === 'depends_on'
@@ -239,24 +341,29 @@ function NodeCanvasInner() {
             ? '#dc2626'
             : highlightInsights && isCriticalEdge
               ? '#eab308'
-              : '#3b82f6'
-          : 'var(--color-accent)';
+              : isHighlighted
+                ? '#2563eb'
+                : '#3b82f6'
+          : edge.relation === 'relates_to'
+            ? 'var(--text-muted)'
+            : 'var(--color-accent)';
 
       list.push({
         id: edge.id,
         source: edge.sourceId,
         target: edge.targetId,
         type: 'typed',
+        selected: isSelectedEdge,
+        zIndex: isHighlighted ? 1000 : 10,
         animated:
           edge.relation === 'evolves_into' ||
           (highlightInsights && isCriticalEdge),
-        markerEnd:
-          edge.relation === 'relates_to'
-            ? undefined
-            : {
-                type: MarkerType.ArrowClosed,
-                color: markerColor,
-              },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 18,
+          height: 18,
+          color: markerColor,
+        },
         data: {
           relation: edge.relation,
           label: edge.label,
@@ -265,17 +372,22 @@ function NodeCanvasInner() {
           highlightInsights,
           sourceTitle: sourceNote.title.trim() || '(ไม่มีหัวข้อ)',
           targetTitle: targetNote.title.trim() || '(ไม่มีหัวข้อ)',
+          isHighlighted,
+          isDimmed,
+          isSelectedEdge,
         },
       });
     }
 
     return list;
   }, [
-    storeEdges,
+    visibleEdges,
     activeNoteMap,
     cycleEdgeSet,
     criticalEdgePairs,
     highlightInsights,
+    activeFocusNodeId,
+    selectedEdgeId,
   ]);
 
   const selectedNote = useMemo(
@@ -283,6 +395,93 @@ function NodeCanvasInner() {
       selectedNoteId ? activeNoteMap.get(selectedNoteId) ?? null : null,
     [selectedNoteId, activeNoteMap],
   );
+
+  const selectedNoteConnections = useMemo(() => {
+    if (!selectedNote) {
+      return {
+        incoming: [] as Array<{
+          edgeId: string;
+          noteId: string;
+          title: string;
+          relation: EdgeRelation;
+        }>,
+        outgoing: [] as Array<{
+          edgeId: string;
+          noteId: string;
+          title: string;
+          relation: EdgeRelation;
+        }>,
+      };
+    }
+
+    const incoming: Array<{
+      edgeId: string;
+      noteId: string;
+      title: string;
+      relation: EdgeRelation;
+    }> = [];
+    const outgoing: Array<{
+      edgeId: string;
+      noteId: string;
+      title: string;
+      relation: EdgeRelation;
+    }> = [];
+
+    for (const edge of visibleEdges) {
+      if (edge.targetId === selectedNote.id) {
+        const source = activeNoteMap.get(edge.sourceId);
+        if (source) {
+          incoming.push({
+            edgeId: edge.id,
+            noteId: source.id,
+            title: source.title.trim() || '(ไม่มีหัวข้อ)',
+            relation: edge.relation,
+          });
+        }
+      }
+      if (edge.sourceId === selectedNote.id) {
+        const target = activeNoteMap.get(edge.targetId);
+        if (target) {
+          outgoing.push({
+            edgeId: edge.id,
+            noteId: target.id,
+            title: target.title.trim() || '(ไม่มีหัวข้อ)',
+            relation: edge.relation,
+          });
+        }
+      }
+    }
+
+    return { incoming, outgoing };
+  }, [selectedNote, visibleEdges, activeNoteMap]);
+
+  const connectingSourceTitle = useMemo(() => {
+    if (!connectingFromNodeId) return '';
+    return (
+      activeNoteMap.get(connectingFromNodeId)?.title.trim() || '(ไม่มีหัวข้อ)'
+    );
+  }, [connectingFromNodeId, activeNoteMap]);
+
+  const focusNote = (noteId: string) => {
+    const target = activeNoteMap.get(noteId);
+    if (!target) return;
+
+    setSelectedGroupId(null);
+    setSelectedEdgeId(null);
+    setSelectedNoteId(noteId);
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    void setCenter(target.position.x + 144, target.position.y + 135, {
+      zoom: getZoom(),
+      duration: prefersReducedMotion ? 0 : 280,
+    });
+
+    const title = target.title.trim() || '(ไม่มีหัวข้อ)';
+    announceLive(`โฟกัสที่โน้ต "${title}" แล้ว`);
+  };
 
   const handleNodeDragStop: OnNodeDrag<CanvasFlowNodeType> = (_event, node) => {
     const rounded = {
@@ -321,6 +520,7 @@ function NodeCanvasInner() {
     _event,
     node,
   ) => {
+    setSelectedEdgeId(null);
     if (node.type === 'groupFrame') {
       setSelectedNoteId(null);
       setSelectedGroupId(node.id);
@@ -330,7 +530,29 @@ function NodeCanvasInner() {
     setSelectedNoteId(node.id);
   };
 
+  const handleEdgeClick: EdgeMouseHandler<TypedRelationEdgeType> = (
+    _event,
+    edge,
+  ) => {
+    setSelectedEdgeId(edge.id);
+  };
+
+  const handleConnectStart: OnConnectStart = (_event, params) => {
+    if (!params.nodeId) return;
+    setConnectingFromNodeId(params.nodeId);
+    const sourceTitle =
+      activeNoteMap.get(params.nodeId)?.title.trim() || '(ไม่มีหัวข้อ)';
+    announceLive(
+      `เริ่มลากเส้นเชื่อมจาก "${sourceTitle}" — ปล่อยที่จุดรับ (ซ้าย) ของโหนดปลายทาง`,
+    );
+  };
+
+  const handleConnectEnd = () => {
+    setConnectingFromNodeId(null);
+  };
+
   const handleConnect = (connection: Connection) => {
+    setConnectingFromNodeId(null);
     if (!connection.source || !connection.target) return;
     if (connection.source === connection.target) return;
 
@@ -425,6 +647,7 @@ function NodeCanvasInner() {
 
   const handleClearSelection = () => {
     setSelectedNoteId(null);
+    setSelectedEdgeId(null);
     announceLive('ยกเลิกการเลือกโน้ตแล้ว');
   };
 
@@ -522,7 +745,43 @@ function NodeCanvasInner() {
             <span>Highlight Start Here &amp; Critical Path</span>
           </button>
         </div>
+
+        <div
+          className="canvas-toolbar-legend"
+          aria-label="คำอธิบายจุดเชื่อมต่อและทิศทางเส้นเชื่อม"
+        >
+          <span className="canvas-legend-item">
+            <span
+              className="canvas-legend-dot canvas-legend-dot-in"
+              aria-hidden="true"
+            />
+            <span>ซ้าย = รับเข้า (IN)</span>
+          </span>
+          <span className="canvas-legend-item">
+            <span
+              className="canvas-legend-dot canvas-legend-dot-out"
+              aria-hidden="true"
+            />
+            <span>ขวา = ลากออก (OUT)</span>
+          </span>
+          <span className="canvas-legend-item">
+            <span className="canvas-legend-wire" aria-hidden="true">
+              ●───▶
+            </span>
+            <span>ทิศทางเส้นเชื่อม</span>
+          </span>
+        </div>
       </div>
+
+      {connectingFromNodeId !== null && (
+        <div className="canvas-connect-banner" role="status">
+          <span>
+            กำลังลากเส้นจาก:{' '}
+            <strong>&ldquo;{connectingSourceTitle}&rdquo;</strong> —
+            ปล่อยที่จุดรับ (ซ้าย) ของโหนดปลายทาง
+          </span>
+        </div>
+      )}
 
       {selectedNote && (
         <div
@@ -530,109 +789,176 @@ function NodeCanvasInner() {
           role="region"
           aria-label="ควบคุมโน้ตที่เลือก"
         >
-          <div className="canvas-selection-info">
-            <span className="canvas-selection-kicker">โน้ตที่เลือก:</span>
-            <strong className="canvas-selection-title">
-              {selectedNote.title.trim() || '(ไม่มีหัวข้อ)'}
-            </strong>
-          </div>
-
-          <div className="canvas-selection-controls">
-            <label className="canvas-relation-control">
-              <span className="canvas-control-label">กลุ่ม:</span>
-              <select
-                aria-label="กลุ่มของโน้ต"
-                value={
-                  selectedNote.groupId &&
-                  groups.some((group) => group.id === selectedNote.groupId)
-                    ? selectedNote.groupId
-                    : ''
-                }
-                onChange={(event) => {
-                  const nextGroupId = event.target.value || undefined;
-                  updateNote(selectedNote.id, { groupId: nextGroupId });
-                  const noteTitle = selectedNote.title.trim() || '(ไม่มีหัวข้อ)';
-                  if (nextGroupId) {
-                    const targetGroup = groups.find((g) => g.id === nextGroupId);
-                    const groupTitle =
-                      targetGroup?.title.trim() || 'กลุ่มไอเดียใหม่';
-                    announceLive(
-                      `ย้ายโน้ต "${noteTitle}" เข้ากลุ่ม "${groupTitle}" แล้ว`,
-                    );
-                  } else {
-                    announceLive(`นำโน้ต "${noteTitle}" ออกจากกลุ่มแล้ว`);
-                  }
-                }}
-              >
-                <option value="">ไม่อยู่ในกลุ่ม</option>
-                {groups.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {group.title.trim() || '(ไม่มีชื่อกลุ่ม)'}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <button
-              type="button"
-              className="canvas-tool-button"
-              onClick={() => setEditingNoteId(selectedNote.id)}
-            >
-              <Pencil size={14} aria-hidden="true" />
-              <span>แก้ไขโน้ต</span>
-            </button>
-
-            <div
-              className="canvas-nudge-group"
-              role="group"
-              aria-label="ขยับตำแหน่งโน้ตทีละ 40 พิกเซล"
-            >
-              <button
-                type="button"
-                className="canvas-nudge-button"
-                onClick={() => handleNudgeSelected(0, -NUDGE_STEP, 'ด้านบน')}
-                aria-label="ขยับโน้ตขึ้น 40 พิกเซล"
-                title="ขยับขึ้น"
-              >
-                <ArrowUp size={14} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="canvas-nudge-button"
-                onClick={() => handleNudgeSelected(0, NUDGE_STEP, 'ด้านล่าง')}
-                aria-label="ขยับโน้ตลง 40 พิกเซล"
-                title="ขยับลง"
-              >
-                <ArrowDown size={14} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="canvas-nudge-button"
-                onClick={() => handleNudgeSelected(-NUDGE_STEP, 0, 'ซ้าย')}
-                aria-label="ขยับโน้ตไปทางซ้าย 40 พิกเซล"
-                title="ขยับซ้าย"
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="canvas-nudge-button"
-                onClick={() => handleNudgeSelected(NUDGE_STEP, 0, 'ขวา')}
-                aria-label="ขยับโน้ตไปทางขวา 40 พิกเซล"
-                title="ขยับขวา"
-              >
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
+          <div className="canvas-selection-main">
+            <div className="canvas-selection-info">
+              <span className="canvas-selection-kicker">โน้ตที่เลือก:</span>
+              <strong className="canvas-selection-title">
+                {selectedNote.title.trim() || '(ไม่มีหัวข้อ)'}
+              </strong>
             </div>
 
-            <button
-              type="button"
-              className="canvas-tool-button"
-              onClick={handleClearSelection}
-            >
-              <X size={14} aria-hidden="true" />
-              <span>ยกเลิกการเลือก</span>
-            </button>
+            <div className="canvas-selection-controls">
+              <label className="canvas-relation-control">
+                <span className="canvas-control-label">กลุ่ม:</span>
+                <select
+                  aria-label="กลุ่มของโน้ต"
+                  value={
+                    selectedNote.groupId &&
+                    groups.some((group) => group.id === selectedNote.groupId)
+                      ? selectedNote.groupId
+                      : ''
+                  }
+                  onChange={(event) => {
+                    const nextGroupId = event.target.value || undefined;
+                    updateNote(selectedNote.id, { groupId: nextGroupId });
+                    const noteTitle =
+                      selectedNote.title.trim() || '(ไม่มีหัวข้อ)';
+                    if (nextGroupId) {
+                      const targetGroup = groups.find(
+                        (g) => g.id === nextGroupId,
+                      );
+                      const groupTitle =
+                        targetGroup?.title.trim() || 'กลุ่มไอเดียใหม่';
+                      announceLive(
+                        `ย้ายโน้ต "${noteTitle}" เข้ากลุ่ม "${groupTitle}" แล้ว`,
+                      );
+                    } else {
+                      announceLive(`นำโน้ต "${noteTitle}" ออกจากกลุ่มแล้ว`);
+                    }
+                  }}
+                >
+                  <option value="">ไม่อยู่ในกลุ่ม</option>
+                  {groups.map((group) => (
+                    <option key={group.id} value={group.id}>
+                      {group.title.trim() || '(ไม่มีชื่อกลุ่ม)'}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <button
+                type="button"
+                className="canvas-tool-button"
+                onClick={() => setEditingNoteId(selectedNote.id)}
+              >
+                <Pencil size={14} aria-hidden="true" />
+                <span>แก้ไขโน้ต</span>
+              </button>
+
+              <div
+                className="canvas-nudge-group"
+                role="group"
+                aria-label="ขยับตำแหน่งโน้ตทีละ 40 พิกเซล"
+              >
+                <button
+                  type="button"
+                  className="canvas-nudge-button"
+                  onClick={() =>
+                    handleNudgeSelected(0, -NUDGE_STEP, 'ด้านบน')
+                  }
+                  aria-label="ขยับโน้ตขึ้น 40 พิกเซล"
+                  title="ขยับขึ้น"
+                >
+                  <ArrowUp size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="canvas-nudge-button"
+                  onClick={() =>
+                    handleNudgeSelected(0, NUDGE_STEP, 'ด้านล่าง')
+                  }
+                  aria-label="ขยับโน้ตลง 40 พิกเซล"
+                  title="ขยับลง"
+                >
+                  <ArrowDown size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="canvas-nudge-button"
+                  onClick={() => handleNudgeSelected(-NUDGE_STEP, 0, 'ซ้าย')}
+                  aria-label="ขยับโน้ตไปทางซ้าย 40 พิกเซล"
+                  title="ขยับซ้าย"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="canvas-nudge-button"
+                  onClick={() => handleNudgeSelected(NUDGE_STEP, 0, 'ขวา')}
+                  aria-label="ขยับโน้ตไปทางขวา 40 พิกเซล"
+                  title="ขยับขวา"
+                >
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="canvas-tool-button"
+                onClick={handleClearSelection}
+              >
+                <X size={14} aria-hidden="true" />
+                <span>ยกเลิกการเลือก</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="canvas-selection-links">
+            <div className="canvas-connection-group">
+              <span className="canvas-connection-label">รับจาก (In):</span>
+              {selectedNoteConnections.incoming.length === 0 ? (
+                <span className="canvas-connection-empty">ไม่มีเส้นเข้า</span>
+              ) : (
+                selectedNoteConnections.incoming.map((item) => (
+                  <button
+                    key={item.edgeId}
+                    type="button"
+                    className="canvas-connection-chip canvas-connection-chip-in"
+                    onClick={() => focusNote(item.noteId)}
+                    title={`คลิกเพื่อไปยังโน้ตต้นทาง "${item.title}" (${item.relation})`}
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span className="canvas-connection-chip-title">
+                      {item.title}
+                    </span>
+                    <span className="canvas-connection-chip-rel">
+                      {item.relation}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="canvas-connection-group">
+              <span className="canvas-connection-label">
+                เชื่อมต่อไป (Out):
+              </span>
+              {selectedNoteConnections.outgoing.length === 0 ? (
+                <span className="canvas-connection-empty">ไม่มีเส้นออก</span>
+              ) : (
+                selectedNoteConnections.outgoing.map((item) => (
+                  <button
+                    key={item.edgeId}
+                    type="button"
+                    className="canvas-connection-chip canvas-connection-chip-out"
+                    onClick={() => focusNote(item.noteId)}
+                    title={`คลิกเพื่อไปยังโน้ตปลายทาง "${item.title}" (${item.relation})`}
+                  >
+                    <span className="canvas-connection-chip-title">
+                      {item.title}
+                    </span>
+                    <span className="canvas-connection-chip-rel">
+                      {item.relation}
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <span className="canvas-connection-hint">
+              คลิกป้ายบนเส้นเชื่อมเพื่อเปลี่ยนชนิดหรือลบเส้น
+            </span>
           </div>
         </div>
       )}
@@ -646,10 +972,26 @@ function NodeCanvasInner() {
           onNodesChange={onNodesChange}
           onNodeDragStop={handleNodeDragStop}
           onNodeClick={handleNodeClick}
+          onNodeMouseEnter={(_event, node) => {
+            if (node.type === 'note') {
+              setHoveredNodeId(node.id);
+            }
+          }}
+          onNodeMouseLeave={(_event, node) => {
+            if (node.type === 'note') {
+              setHoveredNodeId((prev) => (prev === node.id ? null : prev));
+            }
+          }}
+          onEdgeClick={handleEdgeClick}
           onPaneClick={() => {
             setSelectedNoteId(null);
             setSelectedGroupId(null);
+            setSelectedEdgeId(null);
           }}
+          connectionLineType={ConnectionLineType.SmoothStep}
+          connectionLineStyle={{ strokeWidth: 3, stroke: '#5b8cff' }}
+          onConnectStart={handleConnectStart}
+          onConnectEnd={handleConnectEnd}
           onConnect={handleConnect}
           colorMode="system"
           fitView

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -16,8 +17,11 @@ export interface TypedRelationEdgeData extends Record<string, unknown> {
   isCycleEdge: boolean;
   isCriticalEdge: boolean;
   highlightInsights: boolean;
-  sourceTitle: string;
-  targetTitle: string;
+  sourceTitle?: string;
+  targetTitle?: string;
+  isHighlighted?: boolean;
+  isDimmed?: boolean;
+  isSelectedEdge?: boolean;
 }
 
 export type TypedRelationEdgeType = Edge<TypedRelationEdgeData, 'typed'>;
@@ -56,11 +60,16 @@ export function TypedRelationEdge({
   );
   const removeEdge = useWorkspaceStore((state) => state.removeEdge);
 
+  const [isHovered, setIsHovered] = useState(false);
+
   const relation: EdgeRelation = data?.relation ?? 'depends_on';
   const isCycleEdge = Boolean(data?.isCycleEdge && relation === 'depends_on');
   const isCriticalEdge = Boolean(
     data?.highlightInsights && data?.isCriticalEdge && relation === 'depends_on',
   );
+  const isSelected = Boolean(selected || data?.isSelectedEdge);
+  const isHighlighted = Boolean(data?.isHighlighted || isSelected || isHovered);
+  const isDimmed = Boolean(data?.isDimmed && !isHighlighted);
 
   const [edgePath, labelX, labelY] = getSmoothStepPath({
     sourceX,
@@ -69,7 +78,8 @@ export function TypedRelationEdge({
     targetX,
     targetY,
     targetPosition,
-    borderRadius: 12,
+    borderRadius: 16,
+    offset: 28,
   });
 
   const sourceTitle = data?.sourceTitle || 'โน้ตต้นทาง';
@@ -77,15 +87,15 @@ export function TypedRelationEdge({
 
   let strokeColor = '#3b82f6';
   let strokeDasharray: string | undefined;
-  let strokeWidth = selected ? 2.8 : 2;
+  const strokeWidth = isHighlighted ? 3.5 : 2.6;
 
   if (relation === 'depends_on') {
     if (isCycleEdge) {
       strokeColor = '#dc2626';
-      strokeWidth = selected ? 3.2 : 2.6;
     } else if (isCriticalEdge) {
       strokeColor = '#eab308';
-      strokeWidth = selected ? 3.4 : 2.8;
+    } else if (isHighlighted) {
+      strokeColor = '#2563eb';
     }
   } else if (relation === 'relates_to') {
     strokeColor = 'var(--text-muted)';
@@ -93,8 +103,15 @@ export function TypedRelationEdge({
   } else {
     strokeColor = 'var(--color-accent)';
     strokeDasharray = '2 5';
-    strokeWidth = selected ? 3 : 2.2;
   }
+
+  const pathClassName = [
+    'canvas-edge-path',
+    isHighlighted ? 'is-highlighted' : '',
+    isDimmed ? 'is-dimmed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const handleCycleRelation = () => {
     const nextRelation = getNextRelation(relation);
@@ -113,59 +130,94 @@ export function TypedRelationEdge({
 
   return (
     <>
-      <BaseEdge
-        id={id}
-        path={edgePath}
-        markerEnd={markerEnd}
-        style={{
-          stroke: strokeColor,
-          strokeWidth,
-          strokeDasharray,
-          strokeLinecap: relation === 'evolves_into' ? 'round' : undefined,
-        }}
-      />
+      <g
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <BaseEdge
+          id={id}
+          path={edgePath}
+          markerEnd={markerEnd}
+          className={pathClassName}
+          style={{
+            stroke: strokeColor,
+            strokeWidth,
+            strokeDasharray,
+            strokeLinecap: relation === 'evolves_into' ? 'round' : undefined,
+          }}
+        />
+        <circle
+          cx={sourceX}
+          cy={sourceY}
+          r={isHighlighted ? 5 : 4}
+          fill={strokeColor}
+          className={`canvas-edge-origin-dot${isDimmed ? ' is-dimmed' : ''}`}
+          aria-hidden="true"
+        />
+      </g>
 
       <EdgeLabelRenderer>
         <div
-          className="nodrag nopan canvas-edge-pill"
-          data-relation={relation}
-          data-cycle={isCycleEdge ? 'true' : 'false'}
-          data-critical={isCriticalEdge ? 'true' : 'false'}
-          data-selected={selected ? 'true' : 'false'}
+          className={`nodrag nopan canvas-edge-pill-container${isDimmed ? ' is-dimmed' : ''}`}
           style={{
             transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            zIndex: isHighlighted ? 1001 : 20,
           }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
-          <button
-            type="button"
-            className="canvas-edge-relation-btn"
-            onClick={handleCycleRelation}
-            aria-label={`สลับชนิดเส้นเชื่อมระหว่าง ${sourceTitle} และ ${targetTitle} (ปัจจุบัน ${relation})`}
-            title="คลิกเพื่อสลับชนิดความสัมพันธ์"
-          >
-            <RefreshCw size={11} aria-hidden="true" />
-            <span>{RELATION_SHORT_LABELS[relation]}</span>
-            {isCycleEdge && <span aria-label="Cycle">⚠️</span>}
-            {!isCycleEdge && isCriticalEdge && (
-              <span aria-label="Critical Path">🔥</span>
-            )}
-          </button>
-
-          {data?.label && (
-            <span className="canvas-edge-custom-label" title={data.label}>
-              {data.label}
-            </span>
+          {isHighlighted && (
+            <div
+              className="canvas-edge-route-pill"
+              title={`${sourceTitle} → ${targetTitle}`}
+            >
+              <span className="canvas-edge-route-node">{sourceTitle}</span>
+              <span className="canvas-edge-route-arrow" aria-hidden="true">
+                →
+              </span>
+              <span className="canvas-edge-route-node">{targetTitle}</span>
+            </div>
           )}
 
-          <button
-            type="button"
-            className="canvas-edge-delete-btn"
-            onClick={handleRemoveEdge}
-            aria-label={`ลบเส้นเชื่อม ${relation} ระหว่าง ${sourceTitle} และ ${targetTitle}`}
-            title="ลบเส้นเชื่อม"
+          <div
+            className="canvas-edge-pill"
+            data-relation={relation}
+            data-cycle={isCycleEdge ? 'true' : 'false'}
+            data-critical={isCriticalEdge ? 'true' : 'false'}
+            data-selected={isSelected ? 'true' : 'false'}
+            data-highlighted={isHighlighted ? 'true' : 'false'}
           >
-            <Trash2 size={11} aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              className="canvas-edge-relation-btn"
+              onClick={handleCycleRelation}
+              aria-label={`สลับชนิดเส้นเชื่อมระหว่าง ${sourceTitle} และ ${targetTitle} (ปัจจุบัน ${relation})`}
+              title="คลิกเพื่อสลับชนิดความสัมพันธ์"
+            >
+              <RefreshCw size={11} aria-hidden="true" />
+              <span>{RELATION_SHORT_LABELS[relation]}</span>
+              {isCycleEdge && <span aria-label="Cycle">⚠️</span>}
+              {!isCycleEdge && isCriticalEdge && (
+                <span aria-label="Critical Path">🔥</span>
+              )}
+            </button>
+
+            {data?.label && (
+              <span className="canvas-edge-custom-label" title={data.label}>
+                {data.label}
+              </span>
+            )}
+
+            <button
+              type="button"
+              className="canvas-edge-delete-btn"
+              onClick={handleRemoveEdge}
+              aria-label={`ลบเส้นเชื่อม ${relation} ระหว่าง ${sourceTitle} และ ${targetTitle}`}
+              title="ลบเส้นเชื่อม"
+            >
+              <Trash2 size={11} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </EdgeLabelRenderer>
     </>

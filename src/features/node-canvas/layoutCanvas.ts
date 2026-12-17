@@ -15,8 +15,8 @@ export interface GroupBounds {
   height: number;
 }
 
-const DEFAULT_NODE_WIDTH = 272;
-const DEFAULT_NODE_HEIGHT = 176;
+const DEFAULT_NODE_WIDTH = 288;
+const DEFAULT_NODE_HEIGHT = 270;
 
 const GROUP_PADDING_X = 36;
 const GROUP_PADDING_TOP = 58;
@@ -82,8 +82,9 @@ export function layoutCanvas(
   graph.setDefaultEdgeLabel(() => ({}));
   graph.setGraph({
     rankdir: direction,
-    nodesep: direction === 'LR' ? 48 : 56,
-    ranksep: direction === 'LR' ? 96 : 84,
+    ranker: 'network-simplex',
+    nodesep: direction === 'LR' ? 88 : 96,
+    ranksep: direction === 'LR' ? 160 : 128,
     marginx: 40,
     marginy: 40,
   });

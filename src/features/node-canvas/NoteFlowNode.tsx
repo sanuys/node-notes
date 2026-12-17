@@ -5,6 +5,14 @@ import { useWorkspaceStore } from '../../store/useWorkspaceStore.ts';
 import { announceLive } from '../../lib/webPlatform.ts';
 import { getStatusLabel } from '../keep-grid/noteMeta.ts';
 
+export type NodeConnectionRole =
+  | 'selected'
+  | 'source-of-selected'
+  | 'target-of-selected'
+  | 'connecting-origin'
+  | 'dimmed'
+  | 'neutral';
+
 export interface NoteFlowNodeData extends Record<string, unknown> {
   note: NoteNode;
   stageIndex: number | null;
@@ -14,6 +22,10 @@ export interface NoteFlowNodeData extends Record<string, unknown> {
   isCycleNode: boolean;
   highlightInsights: boolean;
   isDimmed: boolean;
+  incomingCount?: number;
+  outgoingCount?: number;
+  connectionRole?: NodeConnectionRole;
+  isConnectTargetCandidate?: boolean;
 }
 
 export type NoteFlowNodeType = Node<NoteFlowNodeData, 'note'>;
@@ -32,12 +44,44 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
     isCycleNode,
     highlightInsights,
     isDimmed,
+    incomingCount = 0,
+    outgoingCount = 0,
+    connectionRole = 'neutral',
+    isConnectTargetCandidate = false,
   } = data;
 
   const displayTitle = note.title.trim() || '(ไม่มีหัวข้อ)';
   const totalChecklist = note.checklist.length;
   const doneChecklist = note.checklist.filter((item) => item.checked).length;
   const isDone = note.status === 'done';
+
+  const roleClass =
+    connectionRole === 'selected'
+      ? 'is-role-selected'
+      : connectionRole === 'source-of-selected'
+        ? 'is-role-source'
+        : connectionRole === 'target-of-selected'
+          ? 'is-role-target'
+          : connectionRole === 'connecting-origin'
+            ? 'is-role-origin'
+            : connectionRole === 'dimmed'
+              ? 'is-role-dimmed'
+              : '';
+
+  const nodeClassName = [
+    'canvas-node',
+    roleClass,
+    isConnectTargetCandidate ? 'is-connect-candidate' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const hasConnectionMeta =
+    incomingCount > 0 ||
+    outgoingCount > 0 ||
+    connectionRole === 'source-of-selected' ||
+    connectionRole === 'target-of-selected' ||
+    connectionRole === 'connecting-origin';
 
   const handleOpenEditor = () => {
     setSelectedNoteId(note.id);
@@ -56,7 +100,7 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
 
   return (
     <article
-      className="canvas-node"
+      className={nodeClassName}
       data-color={note.color}
       data-selected={selected ? 'true' : 'false'}
       data-critical={highlightInsights && isCriticalPath ? 'true' : 'false'}
@@ -68,8 +112,9 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
       <Handle
         type="target"
         position={Position.Left}
-        className="canvas-handle"
-        aria-label={`จุดรับเส้นเชื่อมเข้า ${displayTitle}`}
+        className={`canvas-handle canvas-handle-target${isConnectTargetCandidate ? ' is-connect-candidate' : ''}`}
+        title="จุดรับเส้นเชื่อมเข้า (IN — ปลายทาง)"
+        aria-label={`จุดรับเส้นเชื่อมเข้า (IN — ปลายทาง) ของ ${displayTitle}`}
       />
 
       <header className="canvas-node-header">
@@ -162,11 +207,50 @@ export function NoteFlowNode({ data, selected }: NodeProps<NoteFlowNodeType>) {
         </div>
       )}
 
+      {hasConnectionMeta && (
+        <footer className="canvas-node-links">
+          {connectionRole === 'source-of-selected' && (
+            <span className="canvas-badge canvas-badge-role-source">
+              📤 ต้นทางที่ส่งมา
+            </span>
+          )}
+          {connectionRole === 'target-of-selected' && (
+            <span className="canvas-badge canvas-badge-role-target">
+              📥 ปลายทางที่รับต่อ
+            </span>
+          )}
+          {connectionRole === 'connecting-origin' && (
+            <span className="canvas-badge canvas-badge-role-origin">
+              🔗 กำลังลากออก
+            </span>
+          )}
+          <div className="canvas-node-link-counts">
+            {incomingCount > 0 && (
+              <span
+                className="canvas-link-count canvas-link-count-in"
+                title={`รับเส้นเชื่อมเข้า ${incomingCount} เส้น`}
+              >
+                ← {incomingCount}
+              </span>
+            )}
+            {outgoingCount > 0 && (
+              <span
+                className="canvas-link-count canvas-link-count-out"
+                title={`เชื่อมต่อไป ${outgoingCount} เส้น`}
+              >
+                {outgoingCount} →
+              </span>
+            )}
+          </div>
+        </footer>
+      )}
+
       <Handle
         type="source"
         position={Position.Right}
-        className="canvas-handle"
-        aria-label={`จุดลากเส้นเชื่อมออก ${displayTitle}`}
+        className="canvas-handle canvas-handle-source"
+        title="จุดลากเส้นเชื่อมออก (OUT — ต้นทาง)"
+        aria-label={`จุดลากเส้นเชื่อมออก (OUT — ต้นทาง) ของ ${displayTitle}`}
       />
     </article>
   );

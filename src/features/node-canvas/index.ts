@@ -9,7 +9,11 @@ export type {
   LayoutResultItem,
 } from './layoutCanvas.ts';
 export type { GroupFlowNodeData, GroupFlowNodeType } from './GroupFlowNode.tsx';
-export type { NoteFlowNodeData, NoteFlowNodeType } from './NoteFlowNode.tsx';
+export type {
+  NodeConnectionRole,
+  NoteFlowNodeData,
+  NoteFlowNodeType,
+} from './NoteFlowNode.tsx';
 export type {
   TypedRelationEdgeData,
   TypedRelationEdgeType,
